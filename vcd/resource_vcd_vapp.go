@@ -297,7 +297,9 @@ func genericVcdVAppRead(d *schema.ResourceData, meta interface{}, origin string)
 	}
 	vapp, err := vdc.GetVAppByNameOrId(identifier, false)
 	if err != nil {
-		if origin == "resource" {
+		// Only remove the vApp from state when it is confirmed to be gone. Any other error (e.g. a 503
+		// from VCD) must be returned, otherwise an existing vApp would be dropped from state
+		if origin == "resource" && govcd.ContainsNotFound(err) {
 			log.Printf("[DEBUG] Unable to find vApp. Removing from tfstate")
 			d.SetId("")
 			return nil

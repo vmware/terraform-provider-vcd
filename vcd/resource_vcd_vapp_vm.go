@@ -860,10 +860,10 @@ func resourceVcdVAppVmCreate(_ context.Context, d *schema.ResourceData, meta int
 	util.Logger.Printf("[DEBUG] [VM create] finished VM creation in vApp  (vApp name: %s, VM Name: %s) [took %f seconds]", vappName, vmName, timeElapsed.Seconds())
 
 	if len(diags) != 0 {
-		return append(diags, genericVcdVmRead(d, meta, "resource")...)
+		return append(diags, genericVcdVmRead(d, meta, "create")...)
 	}
 	dSet(d, "imported", false)
-	return genericVcdVmRead(d, meta, "resource")
+	return genericVcdVmRead(d, meta, "create")
 }
 
 // genericResourceVmCreate does the following:
@@ -1237,7 +1237,7 @@ func createVmFromImage(d *schema.ResourceData, meta interface{}, vmType typeOfVm
 		util.Logger.Printf("[VM create] VM from template after creation %# v", pretty.Formatter(vm.VM))
 		vapp, err = vm.GetParentVApp()
 		if err != nil {
-			d.SetId("")
+			// The VM was already created, so its ID must be kept in state
 			return nil, fmt.Errorf("[VM creation] error retrieving vApp from standalone VM %s : %s", vmName, err)
 		}
 		util.Logger.Printf("[VM create] vApp after creation %# v", pretty.Formatter(vapp.VApp))
@@ -2301,7 +2301,9 @@ func genericVcdVmRead(d *schema.ResourceData, meta interface{}, origin string) d
 		vm, err = vapp.GetVMByNameOrId(identifier, false)
 	}
 	if err != nil {
-		if origin == "resource" {
+		// Only remove the VM from state when it is confirmed to be gone. Any other error (e.g. a 503
+		// from VCD) must be returned, otherwise an existing VM would be dropped from state
+		if origin == "resource" && govcd.ContainsNotFound(err) {
 			log.Printf("[DEBUG] Unable to find VM. Removing from tfstate")
 			d.SetId("")
 			return nil
