@@ -1,6 +1,10 @@
 name: check-docs
 on:
   push:
+    # Tag pushes ignore the paths filter and run before the new version is published to the registry
+    branches:
+      - main
+      - 'release/**'
     paths:
       - 'website/**'
   pull_request:
@@ -17,12 +21,12 @@ jobs:
     steps:
 
     - name: Check out code into the Go module directory
-      uses: actions/checkout@v3
+      uses: actions/checkout@v5
       with:
         fetch-depth: 0  # Required to have tag information available
 
     - name: Set up Go 1.x
-      uses: actions/setup-go@v3
+      uses: actions/setup-go@v6
       with:
         go-version-file: 'go.mod'
 
@@ -30,7 +34,7 @@ jobs:
       run: echo "PROVIDER_VERSION=${GITHUB_REF#refs/*/}" >> $GITHUB_ENV
 
     - name: Install Terraform
-      uses: hashicorp/setup-terraform@v3
+      uses: hashicorp/setup-terraform@v4
 
     - name: hclcheck
       run: make hclcheck

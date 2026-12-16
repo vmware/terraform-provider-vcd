@@ -130,7 +130,7 @@ function terraform_validation_check {
 terraform {
   required_providers {
     vcd = {
-      source  = \"vmware/vcd\"
+      source  = \"schubergphilis/vcd\"
       version = \"= $provider_version\"
     }
     nsxt = {
