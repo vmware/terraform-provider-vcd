@@ -1,3 +1,27 @@
+## 3.15.1 (December 16, 2026)
+
+### BUG FIXES
+* Fix `vcd_vapp_vm`, `vcd_vm` and `vcd_vapp` being removed from the Terraform state when VCD
+  returns a transient error (e.g. HTTP 503) while reading them. They are now only removed when
+  VCD confirms they no longer exist. A failure after a VM was created no longer drops it from
+  state either ([#10](https://github.com/schubergphilis/terraform-provider-vcd/pull/10))
+
+## 3.15.0 (February 6, 2026)
+
+### FEATURES
+* **New Resource:** `vcd_nsxt_firewall_rule` to manage individual NSX-T Edge Gateway firewall rules.
+  Changes are serialized per Edge Gateway so that multiple rules can be created concurrently ([#2](https://github.com/schubergphilis/terraform-provider-vcd/pull/2))
+
+### NOTES
+* Go module path and plugin install path renamed to `schubergphilis/terraform-provider-vcd`, and
+  CI and release workflows added ([#3](https://github.com/schubergphilis/terraform-provider-vcd/pull/3))
+* Release builds embed the `git describe` version in the provider's `BuildVersion`, which is
+  reported in the User-Agent ([#4](https://github.com/schubergphilis/terraform-provider-vcd/pull/4))
+* Bumps golang.org/x/crypto from 0.23.0 to 0.31.0 and its related packages to address CVE-2024-45337
+  ([#1368](https://github.com/vmware/terraform-provider-vcd/pull/1368))
+* Bumps golang.org/x/net from 0.25.0 to 0.33.0 and its related packages to address CVE-2024-45338
+  ([#1378](https://github.com/vmware/terraform-provider-vcd/pull/1378))
+
 ## 3.14.1 (December 5, 2024)
 
 ### IMPROVEMENTS
