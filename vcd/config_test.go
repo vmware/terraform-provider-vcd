@@ -1637,7 +1637,7 @@ func addToTestRunList(testName, fileType string) error {
 	var file *os.File
 	var err error
 	if fileExists(fileName) {
-		file, err = os.OpenFile(filepath.Clean(fileName), os.O_APPEND|os.O_WRONLY, os.ModeAppend)
+		file, err = os.OpenFile(filepath.Clean(fileName), os.O_APPEND|os.O_WRONLY, 0600)
 	} else {
 		file, err = os.Create(filepath.Clean(fileName))
 	}

@@ -242,5 +242,6 @@ func validateAndGetOidcServerUrl(t *testing.T, testConfig TestConfig) *url.URL {
 	if err != nil {
 		t.Skip(t.Name() + " requires OIDC Server URL and its well-known endpoint")
 	}
+	// #nosec G125 -- the well-known endpoint comes from the test configuration and is a path that must keep its slashes
 	return oidcServer.JoinPath(testConfig.Networking.OidcServer.WellKnownEndpoint)
 }
