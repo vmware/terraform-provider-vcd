@@ -104,8 +104,17 @@ func resourceVcdNsxtAppPortProfile() *schema.Resource {
 	}
 }
 
+func lockNsxtAppPortProfile(vcdClient *VCDClient) func() {
+	const key = "nsxt_app_port_profile"
+	vcdClient.lockById(key)
+	return func() {
+		vcdClient.unlockById(key)
+	}
+}
+
 func resourceVcdNsxtAppPortProfileCreate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
 	vcdClient := meta.(*VCDClient)
+	defer lockNsxtAppPortProfile(vcdClient)()
 
 	scope := d.Get("scope").(string)
 	err := validateScope(scope, d.Get("context_id").(string), d.Get("nsxt_manager_id").(string), d.Get("org").(string))
@@ -135,6 +144,7 @@ func resourceVcdNsxtAppPortProfileCreate(ctx context.Context, d *schema.Resource
 
 func resourceVcdNsxtAppPortProfileUpdate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
 	vcdClient := meta.(*VCDClient)
+	defer lockNsxtAppPortProfile(vcdClient)()
 
 	scope := d.Get("scope").(string)
 	err := validateScope(scope, d.Get("context_id").(string), d.Get("nsxt_manager_id").(string), d.Get("org").(string))
@@ -194,6 +204,7 @@ func resourceVcdNsxtAppPortProfileRead(_ context.Context, d *schema.ResourceData
 
 func resourceVcdNsxtAppPortProfileDelete(_ context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
 	vcdClient := meta.(*VCDClient)
+	defer lockNsxtAppPortProfile(vcdClient)()
 
 	org, err := vcdClient.GetOrgFromResource(d)
 	if err != nil {
