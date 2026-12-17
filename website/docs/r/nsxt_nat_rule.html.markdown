@@ -152,6 +152,10 @@ The following arguments are supported:
   * `MATCH_INTERNAL_ADDRESS` - applies firewall rules to the internal address of a NAT rule
   * `MATCH_EXTERNAL_ADDRESS` - applies firewall rules to the external address of a NAT rule
   * `BYPASS` - skip applying firewall rules to NAT rule
+* `policy_based_vpn_mode` (Optional, VCD API 39.1+) - For `DNAT` and `NO_DNAT`, set `MATCH` to apply the
+  rule only to traffic decrypted from a policy-based VPN tunnel. Set `BYPASS` to exclude that traffic.
+  This setting is independent of `firewall_match` and does not affect route-based VPNs.
+  If omitted, new rules use the API default (`BYPASS`) and updates preserve the current mode.
 * `priority` (Optional, VCD 10.2.2+) - if an address has multiple NAT rules, you can assign these
   rules different priorities to determine the order in which they are applied. A lower value means a
   higher priority for this rule. 
