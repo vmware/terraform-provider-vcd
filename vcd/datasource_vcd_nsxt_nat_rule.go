@@ -86,6 +86,11 @@ func datasourceVcdNsxtNatRule() *schema.Resource {
 				Computed:    true,
 				Description: "VCD 10.2.2+ Determines how the firewall matches the address during NATing if firewall stage is not skipped. One of 'MATCH_INTERNAL_ADDRESS', 'MATCH_EXTERNAL_ADDRESS', 'BYPASS'",
 			},
+			"policy_based_vpn_mode": {
+				Type:        schema.TypeString,
+				Computed:    true,
+				Description: "Policy-based VPN matching mode for DNAT and NO_DNAT rules.",
+			},
 			"priority": {
 				Type:        schema.TypeInt,
 				Computed:    true,

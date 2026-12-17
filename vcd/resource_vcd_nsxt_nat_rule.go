@@ -22,6 +22,16 @@ func resourceVcdNsxtNatRule() *schema.Resource {
 		ReadContext:   resourceVcdNsxtNatRuleRead,
 		UpdateContext: resourceVcdNsxtNatRuleUpdate,
 		DeleteContext: resourceVcdNsxtNatRuleDelete,
+		CustomizeDiff: func(_ context.Context, d *schema.ResourceDiff, _ interface{}) error {
+			if !d.NewValueKnown("rule_type") || !d.NewValueKnown("policy_based_vpn_mode") {
+				return nil
+			}
+			ruleType := d.Get("rule_type").(string)
+			if d.Get("policy_based_vpn_mode").(string) != "" && ruleType != types.NsxtNatRuleTypeDnat && ruleType != types.NsxtNatRuleTypeNoDnat {
+				return fmt.Errorf("policy_based_vpn_mode is only supported for DNAT and NO_DNAT")
+			}
+			return nil
+		},
 		Importer: &schema.ResourceImporter{
 			StateContext: resourceVcdNsxtNatRuleImport,
 		},
@@ -107,6 +117,13 @@ func resourceVcdNsxtNatRule() *schema.Resource {
 				Computed:     true,
 				Description:  "VCD 10.2.2+ Determines how the firewall matches the address during NATing if firewall stage is not skipped. One of 'MATCH_INTERNAL_ADDRESS', 'MATCH_EXTERNAL_ADDRESS', 'BYPASS'",
 				ValidateFunc: validation.StringInSlice([]string{"MATCH_INTERNAL_ADDRESS", "MATCH_EXTERNAL_ADDRESS", "BYPASS"}, false),
+			},
+			"policy_based_vpn_mode": {
+				Type:         schema.TypeString,
+				Optional:     true,
+				Computed:     true,
+				Description:  "Determines whether DNAT or NO_DNAT matches only traffic decrypted from a policy-based VPN (MATCH) or excludes it (BYPASS).",
+				ValidateFunc: validation.StringInSlice([]string{"MATCH", "BYPASS"}, false),
 			},
 			"priority": {
 				Type:        schema.TypeInt,
@@ -313,6 +330,13 @@ func getNsxtNatType(d *schema.ResourceData, client *VCDClient) (*types.NsxtNatRu
 		Priority:                 addrOf(d.Get("priority").(int)),
 	}
 
+	// Omitted modes must be taken from the current rule by the SDK on update.
+	// d.Get alone could return an older computed value from state.
+	config := d.GetRawConfig()
+	if config.IsNull() || (config.IsKnown() && !config.GetAttr("policy_based_vpn_mode").IsNull()) {
+		nsxtNatRule.PolicyBasedVpnMode = d.Get("policy_based_vpn_mode").(string)
+	}
+
 	if appPortProf, ok := d.GetOk("app_port_profile_id"); ok {
 		nsxtNatRule.ApplicationPortProfile = &types.OpenApiReference{ID: appPortProf.(string)}
 	}
@@ -330,6 +354,7 @@ func setNsxtNatRuleData(rule *types.NsxtNatRule, d *schema.ResourceData, client 
 	dSet(d, "enabled", rule.Enabled)
 	dSet(d, "dnat_external_port", rule.DnatExternalPort)
 	dSet(d, "firewall_match", rule.FirewallMatch)
+	dSet(d, "policy_based_vpn_mode", rule.PolicyBasedVpnMode)
 	dSet(d, "priority", rule.Priority)
 	dSet(d, "rule_type", rule.Type)
 
