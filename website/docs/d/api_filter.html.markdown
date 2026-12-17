@@ -12,7 +12,7 @@ description: |-
 Supported in provider *v3.14+* and VCD 10.4.3+.
 
 Provides a data source to read API Filters in VMware Cloud Director. An API Filter allows to extend VCD API with customised URLs
-that can be redirected to an [`vcd_external_endpoint`](/providers/vmware/vcd/latest/docs/resources/external_endpoint).
+that can be redirected to an [`vcd_external_endpoint`](/providers/schubergphilis/vcd/latest/docs/resources/external_endpoint).
 
 ~> Only `System Administrator` can use this data source.
 
@@ -29,9 +29,9 @@ data "vcd_api_filter" "api_filter1" {
 The following arguments are supported:
 
 * `api_filter_id` - (Required) ID of the API Filter. This is the only way of unequivocally identify an API Filter. A list of
-available API Filters can be obtained by using the `list@` option of the import mechanism of the [resource](/providers/vmware/vcd/latest/docs/resources/api_filter#importing)
+available API Filters can be obtained by using the `list@` option of the import mechanism of the [resource](/providers/schubergphilis/vcd/latest/docs/resources/api_filter#importing)
 
 ## Attribute Reference
 
-All the arguments from [the `vcd_api_filter` resource](/providers/vmware/vcd/latest/docs/resources/api_filter)
+All the arguments from [the `vcd_api_filter` resource](/providers/schubergphilis/vcd/latest/docs/resources/api_filter)
 are available as read-only.

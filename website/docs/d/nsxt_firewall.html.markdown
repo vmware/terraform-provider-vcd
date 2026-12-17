@@ -37,5 +37,5 @@ The following arguments are supported:
 
 ## Attribute reference
 
-All properties defined in [vcd_nsxt_firewall](/providers/vmware/vcd/latest/docs/resources/nsxt_firewall)
+All properties defined in [vcd_nsxt_firewall](/providers/schubergphilis/vcd/latest/docs/resources/nsxt_firewall)
 resource are available.

@@ -83,7 +83,7 @@ resource "vcd_network_pool" "npool" {
 
 ## Example Usage 4 Retrieving backing elements
 
-The elements needed as backing for a network pool can be retrieved using [`vcd_resource_list`](/providers/vmware/vcd/latest/docs/data_sources/resource_list), as in the example below
+The elements needed as backing for a network pool can be retrieved using [`vcd_resource_list`](/providers/schubergphilis/vcd/latest/docs/data_sources/resource_list), as in the example below
 
 ```hcl
 data "vcd_nsxt_manager" "mgr" {

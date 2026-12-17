@@ -1,6 +1,6 @@
 # ------------------------------------------------------------------------------------------------------------
 # WARNING: This CSE installation method is deprecated in favor of CSE v4.x. Please have a look at
-#          https://registry.terraform.io/providers/vmware/vcd/latest/docs/guides/container_service_extension_4_x_install
+#          https://registry.terraform.io/providers/schubergphilis/vcd/latest/docs/guides/container_service_extension_4_x_install
 # ------------------------------------------------------------------------------------------------------------
 
 # ------------------------------------------------------------------------------------------------------------
@@ -11,7 +11,7 @@
 #   https://vmware.github.io/container-service-extension/cse3_0/INSTALLATION.html#getting_cse
 #
 # * This example allows to create TKGm clusters using VCD UI once applied. Read the guide present in
-#   https://registry.terraform.io/providers/vmware/vcd/latest/docs/guides/container_service_extension_3_1_x for more
+#   https://registry.terraform.io/providers/schubergphilis/vcd/latest/docs/guides/container_service_extension_3_1_x for more
 #   information.
 #
 # * Some resources and data sources from this HCL are run as System administrator, as it involves creating provider
@@ -25,7 +25,7 @@
 terraform {
   required_providers {
     vcd = {
-      source  = "vmware/vcd"
+      source  = "schubergphilis/vcd"
       version = ">= 3.8.0"
     }
   }

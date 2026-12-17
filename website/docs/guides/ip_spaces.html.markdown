@@ -47,20 +47,20 @@ There are three types of IP spaces that you can create.
 The following resources for IP Space management are available with Terraform Provider for
 VCD starting with version 3.10:
 
-* [`vcd_ip_space`](/providers/vmware/vcd/latest/docs/resources/ip_space) - provides IP Space and
+* [`vcd_ip_space`](/providers/schubergphilis/vcd/latest/docs/resources/ip_space) - provides IP Space and
   default quota definition capability
-* [`vcd_ip_space_uplink`](/providers/vmware/vcd/latest/docs/resources/ip_space_uplink) - provides
+* [`vcd_ip_space_uplink`](/providers/schubergphilis/vcd/latest/docs/resources/ip_space_uplink) - provides
   capability to assign IP Space Uplink for Provider Gateways (resource
-  [`vcd_external_network_v2`](/providers/vmware/vcd/latest/docs/resources/external_network_v2))
-* [`vcd_ip_space_ip_allocation`](/providers/vmware/vcd/latest/docs/resources/ip_space_ip_allocation)
+  [`vcd_external_network_v2`](/providers/schubergphilis/vcd/latest/docs/resources/external_network_v2))
+* [`vcd_ip_space_ip_allocation`](/providers/schubergphilis/vcd/latest/docs/resources/ip_space_ip_allocation)
   provides capability to allocate floating IPs or IP Prefixes
-* [`vcd_ip_space_custom_quota`](/providers/vmware/vcd/latest/docs/resources/ip_space_custom_quota) -
+* [`vcd_ip_space_custom_quota`](/providers/schubergphilis/vcd/latest/docs/resources/ip_space_custom_quota) -
   provides capability to set Org specific Custom Quotas and override default ones defined in
-  [`vcd_ip_space`](/providers/vmware/vcd/latest/docs/resources/ip_space_custom_quota)
-* [`vcd_external_network_v2`](/providers/vmware/vcd/latest/docs/resources/external_network_v2) -
+  [`vcd_ip_space`](/providers/schubergphilis/vcd/latest/docs/resources/ip_space_custom_quota)
+* [`vcd_external_network_v2`](/providers/schubergphilis/vcd/latest/docs/resources/external_network_v2) -
   fields `use_ip_spaces` and `dedicated_org_id` (applicable only to T0 or T0 VRF backed networks
   also known as Provider Gateways in UI)
-* [`vcd_nsxt_edgegateway`](/providers/vmware/vcd/latest/docs/resources/nsxt_edgegateway) - none of
+* [`vcd_nsxt_edgegateway`](/providers/schubergphilis/vcd/latest/docs/resources/nsxt_edgegateway) - none of
   the fields `subnet_with_total_ip_count`, `subnet`, `subnet_with_ip_count` are mandatory when
   specifying `external_network_id` that is using IP Spaces. As a result they will not be populated
   after read operations together with `used_ip_count` and `unused_ip_count`. Additional computed
@@ -140,29 +140,29 @@ components integrate into a single picture when using IP Spaces.
 The main difference from the above example before IP Space support - one does not need to map IPs in
 each resource. Available IP Ranges and Prefixes are defined in an IP Space. IPs and Prefixes can
 then be allocated dynamically (using
-[`vcd_ip_space_ip_allocation`](/providers/vmware/vcd/latest/docs/resources/ip_space_ip_allocation)
+[`vcd_ip_space_ip_allocation`](/providers/schubergphilis/vcd/latest/docs/resources/ip_space_ip_allocation)
 resource).
 
 Here is what this snippet does: 
 
-* Creates a [Public IP Space](/providers/vmware/vcd/latest/docs/resources/ip_space) with IP Prefixes
+* Creates a [Public IP Space](/providers/schubergphilis/vcd/latest/docs/resources/ip_space) with IP Prefixes
   (Subnets) and IP Ranges (Floating IP ranges)
-* Creates a [Provider Gateway] (/providers/vmware/vcd/latest/docs/resources/external_network_v2)
-  that has an [IP Space Uplink](/providers/vmware/vcd/latest/docs/resources/ip_space_uplink) with
+* Creates a [Provider Gateway] (/providers/schubergphilis/vcd/latest/docs/resources/external_network_v2)
+  that has an [IP Space Uplink](/providers/schubergphilis/vcd/latest/docs/resources/ip_space_uplink) with
   the newly created IP Space. 
-* Creates an [NSX-T Edge Gateway](/providers/vmware/vcd/latest/docs/resources/nsxt_edgegateway)
+* Creates an [NSX-T Edge Gateway](/providers/schubergphilis/vcd/latest/docs/resources/nsxt_edgegateway)
   backed by newly created Provider Gateway. **Note** IP Space IP allocations can be performed in the
   VDC *only* after this step as it maps the IP Space to a particular VDC.
 * Creates a DNAT rule
-  [`vcd_nsxt_nat_rule`](/providers/vmware/vcd/latest/docs/resources/nsxt_nat_rule) that uses
+  [`vcd_nsxt_nat_rule`](/providers/schubergphilis/vcd/latest/docs/resources/nsxt_nat_rule) that uses
   Floating IP allocated by
-  [`vcd_ip_space_ip_allocation`](/providers/vmware/vcd/latest/docs/resources/ip_space_ip_allocation)
+  [`vcd_ip_space_ip_allocation`](/providers/schubergphilis/vcd/latest/docs/resources/ip_space_ip_allocation)
   resource.
 * Allocates a floating IP for manual usage using 
-  [`vcd_ip_space_ip_allocation`](/providers/vmware/vcd/latest/docs/resources/ip_space_ip_allocation)
+  [`vcd_ip_space_ip_allocation`](/providers/schubergphilis/vcd/latest/docs/resources/ip_space_ip_allocation)
   resource (usage_state="USED_MANUAL")
-* Creates a [routed network](/providers/vmware/vcd/latest/docs/resources/routed_network_v2) and
-  uses [IP Prefix allocation](/providers/vmware/vcd/latest/docs/resources/ip_space_ip_allocation)
+* Creates a [routed network](/providers/schubergphilis/vcd/latest/docs/resources/routed_network_v2) and
+  uses [IP Prefix allocation](/providers/schubergphilis/vcd/latest/docs/resources/ip_space_ip_allocation)
 
 ```hcl
 data "vcd_nsxt_manager" "main" {

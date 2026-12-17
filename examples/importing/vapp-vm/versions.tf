@@ -1,7 +1,7 @@
 terraform {
   required_providers {
     vcd = {
-      source  = "vmware/vcd"
+      source  = "schubergphilis/vcd"
       version = ">= 3.11.0" # we need the version containing vcd_resource_list enhancements for importing
     }
   }

@@ -26,5 +26,5 @@ data "vcd_solution_add_on_instance" "dse14" {
 ## Attribute Reference
 
 All the arguments and attributes defined in
-[`vcd_solution_add_on_instance`](/providers/vmware/vcd/latest/docs/resources/solution_add_on_instance)
+[`vcd_solution_add_on_instance`](/providers/schubergphilis/vcd/latest/docs/resources/solution_add_on_instance)
 resource are available.

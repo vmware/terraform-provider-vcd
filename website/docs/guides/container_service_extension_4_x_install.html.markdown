@@ -32,7 +32,7 @@ In order to complete the steps described in this guide, please be aware:
 * CSE 4.2.0 is supported from VCD 10.4.2 or above, but CSE 4.2.2 is supported on VCD 10.6.0, as specified in the [Product Interoperability Matrix][product_matrix].
   Please check that the target VCD appliance matches the criteria.
 * Both CSE Server and the Bootstrap clusters require outbound Internet connectivity.
-* CSE 4.2 makes use of [ALB](/providers/vmware/vcd/latest/docs/guides/nsxt_alb) capabilities.
+* CSE 4.2 makes use of [ALB](/providers/schubergphilis/vcd/latest/docs/guides/nsxt_alb) capabilities.
 
 ## Installation process
 
@@ -576,37 +576,37 @@ Please use the `vcd_cse_kubernetes_cluster` resource that you can find [here][cs
 
 Once all clusters are removed in the background by CSE Server, you may destroy the remaining infrastructure with Terraform command.
 
-[alb]: /providers/vmware/vcd/latest/docs/guides/nsxt_alb
-[api_token]: /providers/vmware/vcd/latest/docs/resources/api_token
-[catalog]: /providers/vmware/vcd/latest/docs/resources/catalog
-[catalog_vapp_template_ds]: /providers/vmware/vcd/latest/docs/data-sources/catalog_vapp_template
-[cse_cluster_resource]: /providers/vmware/vcd/latest/docs/resources/cse_kubernetes_cluster
+[alb]: /providers/schubergphilis/vcd/latest/docs/guides/nsxt_alb
+[api_token]: /providers/schubergphilis/vcd/latest/docs/resources/api_token
+[catalog]: /providers/schubergphilis/vcd/latest/docs/resources/catalog
+[catalog_vapp_template_ds]: /providers/schubergphilis/vcd/latest/docs/data-sources/catalog_vapp_template
+[cse_cluster_resource]: /providers/schubergphilis/vcd/latest/docs/resources/cse_kubernetes_cluster
 [cse_docs]: https://docs.vmware.com/en/VMware-Cloud-Director-Container-Service-Extension/index.html
-[edge_cluster]: /providers/vmware/vcd/latest/docs/data-sources/nsxt_edge_cluster
-[edge_gateway]: /providers/vmware/vcd/latest/docs/resources/nsxt_edgegateway
-[global_role]: /providers/vmware/vcd/latest/docs/resources/global_role
-[nat_rule]: /providers/vmware/vcd/latest/docs/resources/nsxt_nat_rule
-[nsxt_manager]: /providers/vmware/vcd/latest/docs/data-sources/nsxt_manager
-[nsxt_tier0_router]: /providers/vmware/vcd/latest/docs/data-sources/nsxt_tier0_router
-[org]: /providers/vmware/vcd/latest/docs/resources/org
-[org_d]: /providers/vmware/vcd/latest/docs/data-sources/org
+[edge_cluster]: /providers/schubergphilis/vcd/latest/docs/data-sources/nsxt_edge_cluster
+[edge_gateway]: /providers/schubergphilis/vcd/latest/docs/resources/nsxt_edgegateway
+[global_role]: /providers/schubergphilis/vcd/latest/docs/resources/global_role
+[nat_rule]: /providers/schubergphilis/vcd/latest/docs/resources/nsxt_nat_rule
+[nsxt_manager]: /providers/schubergphilis/vcd/latest/docs/data-sources/nsxt_manager
+[nsxt_tier0_router]: /providers/schubergphilis/vcd/latest/docs/data-sources/nsxt_tier0_router
+[org]: /providers/schubergphilis/vcd/latest/docs/resources/org
+[org_d]: /providers/schubergphilis/vcd/latest/docs/data-sources/org
 [product_matrix]: https://interopmatrix.broadcom.com/Interoperability
-[provider_gateway]: /providers/vmware/vcd/latest/docs/resources/external_network_v2
-[provider_vdc]: /providers/vmware/vcd/latest/docs/data-sources/provider_vdc
-[rights_bundle]: /providers/vmware/vcd/latest/docs/resources/rights_bundle
-[rde]: /providers/vmware/vcd/latest/docs/resources/rde
-[rde_interface]: /providers/vmware/vcd/latest/docs/resources/rde_interface
-[rde_type]: /providers/vmware/vcd/latest/docs/resources/rde_type
-[rde_interface_behavior]: /providers/vmware/vcd/latest/docs/resources/rde_interface_behavior
-[rde_type_behavior_acl]: /providers/vmware/vcd/latest/docs/resources/rde_type_behavior_acl
-[role]: /providers/vmware/vcd/latest/docs/resources/role
-[routed_network]: /providers/vmware/vcd/latest/docs/resources/network_routed_v2
-[sizing]: /providers/vmware/vcd/latest/docs/resources/vm_sizing_policy
+[provider_gateway]: /providers/schubergphilis/vcd/latest/docs/resources/external_network_v2
+[provider_vdc]: /providers/schubergphilis/vcd/latest/docs/data-sources/provider_vdc
+[rights_bundle]: /providers/schubergphilis/vcd/latest/docs/resources/rights_bundle
+[rde]: /providers/schubergphilis/vcd/latest/docs/resources/rde
+[rde_interface]: /providers/schubergphilis/vcd/latest/docs/resources/rde_interface
+[rde_type]: /providers/schubergphilis/vcd/latest/docs/resources/rde_type
+[rde_interface_behavior]: /providers/schubergphilis/vcd/latest/docs/resources/rde_interface_behavior
+[rde_type_behavior_acl]: /providers/schubergphilis/vcd/latest/docs/resources/rde_type_behavior_acl
+[role]: /providers/schubergphilis/vcd/latest/docs/resources/role
+[routed_network]: /providers/schubergphilis/vcd/latest/docs/resources/network_routed_v2
+[sizing]: /providers/schubergphilis/vcd/latest/docs/resources/vm_sizing_policy
 [step1]: https://github.com/vmware/terraform-provider-vcd/tree/main/examples/container-service-extension/v4.2/install/step1
 [step2]: https://github.com/vmware/terraform-provider-vcd/tree/main/examples/container-service-extension/v4.2/install/step2
 [tkgm_docs]: https://docs.vmware.com/en/VMware-Tanzu-Kubernetes-Grid/index.html
-[user]: /providers/vmware/vcd/latest/docs/resources/org_user
-[ui_plugin]: /providers/vmware/vcd/latest/docs/resources/ui_plugin
-[catalog_vapp_template]: /providers/vmware/vcd/latest/docs/resources/catalog_vapp_template
-[vdc]: /providers/vmware/vcd/latest/docs/resources/org_vdc
-[vm]: /providers/vmware/vcd/latest/docs/resources/vapp_vm
+[user]: /providers/schubergphilis/vcd/latest/docs/resources/org_user
+[ui_plugin]: /providers/schubergphilis/vcd/latest/docs/resources/ui_plugin
+[catalog_vapp_template]: /providers/schubergphilis/vcd/latest/docs/resources/catalog_vapp_template
+[vdc]: /providers/schubergphilis/vcd/latest/docs/resources/org_vdc
+[vm]: /providers/schubergphilis/vcd/latest/docs/resources/vapp_vm

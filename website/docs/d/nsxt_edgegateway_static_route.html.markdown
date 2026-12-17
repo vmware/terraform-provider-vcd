@@ -47,5 +47,5 @@ make the filtering more precise by supplying `network_cidr` in addition to `name
 ## Attribute Reference
 
 All the arguments and attributes defined in
-[`vcd_nsxt_edgegateway_static_route`](/providers/vmware/vcd/latest/docs/resources/nsxt_edgegateway_static_route)
+[`vcd_nsxt_edgegateway_static_route`](/providers/schubergphilis/vcd/latest/docs/resources/nsxt_edgegateway_static_route)
 resource are available.

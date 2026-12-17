@@ -8,7 +8,7 @@ maintained. The aim of this fork is to add some missing functionalities to addre
 
 The official Terraform provider for [VMware Cloud Director](https://www.vmware.com/products/cloud-director.html)
 
-- Documentation of the latest binary release available at https://registry.terraform.io/providers/vmware/vcd/latest/docs
+- Documentation of the latest binary release available at https://registry.terraform.io/providers/schubergphilis/vcd/latest/docs
 - This project is using [go-vcloud-director](https://github.com/vmware/go-vcloud-director) Golang SDK for making API calls to vCD
 - Join through [VMware {code}](https://code.vmware.com/) to [![Chat](https://img.shields.io/badge/chat-on%20slack-brightgreen.svg)](https://vmwarecode.slack.com/messages/CBBBXVB16) in #vcd-terraform-dev channel 
 
@@ -31,7 +31,7 @@ Requirements
 Building The Provider (the modules way)
 --------------------------------------
 **Note.** You *only* need to build the provider plugin if you want to *develop* it. Refer to
-[documentation](https://registry.terraform.io/providers/vmware/vcd/latest/docs) for using it. Terraform will
+[documentation](https://registry.terraform.io/providers/schubergphilis/vcd/latest/docs) for using it. Terraform will
 automatically download officially released binaries of this provider plugin on the first run of `terraform init`
 command.
 
@@ -93,7 +93,7 @@ This command will build the plugin and transfer it to `$HOME/.terraform.d/plugin
 
 Starting with terraform 0.13, the path where the plugin is deployed is
 ```
-`$HOME/.terraform.d/plugins/registry.terraform.io/vmware/vcd/${VERSION}/${OS}_amd64/terraform-provider-vcd_v${VERSION}`
+`$HOME/.terraform.d/plugins/registry.terraform.io/schubergphilis/vcd/${VERSION}/${OS}_amd64/terraform-provider-vcd_v${VERSION}`
 ```
 
 For example, on MacOS:
@@ -103,7 +103,7 @@ $HOME/.terraform.d/
 ├── checkpoint_signature
 └── plugins
     ├── registry.terraform.io
-    └── vmware
+    └── schubergphilis
         └── vcd
             ├── 2.9.0
             │   └── darwin_amd64
@@ -120,7 +120,7 @@ $HOME/.terraform.d/
 ├── checkpoint_signature
 └── plugins
     ├── registry.terraform.io
-    └── vmware
+    └── schubergphilis
         └── vcd
             ├── 2.9.0
             │   └── linux_amd64
@@ -148,15 +148,15 @@ containing.
 terraform {
   required_providers {
     vcd = {
-      source = "vmware/vcd"
+      source = "schubergphilis/vcd"
     }
   }
   required_version = ">= 0.13"
 }
 ```
 
-In this block, the `vmware` part of the source corresponds to the directory
-`$HOME/.terraform.d/plugins/registry.terraform.io/vmware` created by the command `make install`.
+In this block, the `schubergphilis` part of the source corresponds to the directory
+`$HOME/.terraform.d/plugins/registry.terraform.io/schubergphilis` created by the command `make install`.
 
 Note that `versions.tf` is generated when you run the `terraform 0.13upgrade` command. If you have run such command,
 you need to edit the file and make sure the **`source`** path corresponds to the one installed, or remove the file

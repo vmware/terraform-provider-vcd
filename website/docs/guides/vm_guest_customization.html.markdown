@@ -24,9 +24,9 @@ would happily accept a Pull Request with documentation how to use it.
 ## Guest Customization using Ignition files
 
 The main point is that **Ignition** configuration can be supplied using
-[`guest_properties`](/providers/vmware/vcd/latest/docs/resources/vapp_vm#guest_properties) key value
-map in [`vcd_vapp_vm`](/providers/vmware/vcd/latest/docs/resources/vapp_vm) or
-[`vcd_vm`](/providers/vmware/vcd/latest/docs/resources/vm) resources.
+[`guest_properties`](/providers/schubergphilis/vcd/latest/docs/resources/vapp_vm#guest_properties) key value
+map in [`vcd_vapp_vm`](/providers/schubergphilis/vcd/latest/docs/resources/vapp_vm) or
+[`vcd_vm`](/providers/schubergphilis/vcd/latest/docs/resources/vm) resources.
 
 [Ignition documentation](https://docs.fedoraproject.org/en-US/fedora-coreos/provisioning-vmware/)
 mentions two required fields for guest properties to enable customization:
@@ -109,9 +109,9 @@ configuration options.
 ## Guest Customization using CloudInit (OVF datasource)
 
 Configuration can be passed to CloudInit using
-[`guest_properties`](/providers/vmware/vcd/latest/docs/resources/vapp_vm#guest_properties) key value
-map in [`vcd_vapp_vm`](/providers/vmware/vcd/latest/docs/resources/vapp_vm) or
-[`vcd_vm`](/providers/vmware/vcd/latest/docs/resources/vm) resources.
+[`guest_properties`](/providers/schubergphilis/vcd/latest/docs/resources/vapp_vm#guest_properties) key value
+map in [`vcd_vapp_vm`](/providers/schubergphilis/vcd/latest/docs/resources/vapp_vm) or
+[`vcd_vm`](/providers/schubergphilis/vcd/latest/docs/resources/vm) resources.
 
 More about [CloudInit](https://cloudinit.readthedocs.io/en/latest/) and
 [OVF](https://cloudinit.readthedocs.io/en/latest/topics/datasources/ovf.html)

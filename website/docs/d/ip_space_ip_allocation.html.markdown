@@ -47,5 +47,5 @@ The following arguments are supported:
 ## Attribute Reference
 
 All the arguments and attributes defined in
-[`vcd_ip_space_ip_allocation`](/providers/vmware/vcd/latest/docs/resources/ip_space_ip_allocation)
+[`vcd_ip_space_ip_allocation`](/providers/schubergphilis/vcd/latest/docs/resources/ip_space_ip_allocation)
 resource are available.

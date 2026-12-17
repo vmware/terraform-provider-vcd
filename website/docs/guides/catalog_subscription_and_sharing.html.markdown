@@ -337,10 +337,10 @@ run a refresh (if `synch_on_refresh` was set) or an update.
 In case #2 –which may also occur for #1 after the remedy was applied– the only remedy is **waiting** until the synchronisation is done.
 
 
-[catalog]: </providers/vmware/vcd/latest/docs/resources/catalog> (vcd_catalog)
-[shared]: </providers/vmware/vcd/latest/docs/resources/catalog_access_control> (vcd_catalog)
-[subscribed]: </providers/vmware/vcd/latest/docs/resources/subscribed_catalog> (vcd_subscribed_catalog)
-[item]: </providers/vmware/vcd/latest/docs/resources/catalog_item> (vcd_catalog_item)
-[media]: </providers/vmware/vcd/latest/docs/resources/catalog_media> (vcd_catalog_media)
-[template]: </providers/vmware/vcd/latest/docs/resources/catalog_vapp_template> (vcd_catalog_vapp_template)
+[catalog]: </providers/schubergphilis/vcd/latest/docs/resources/catalog> (vcd_catalog)
+[shared]: </providers/schubergphilis/vcd/latest/docs/resources/catalog_access_control> (vcd_catalog)
+[subscribed]: </providers/schubergphilis/vcd/latest/docs/resources/subscribed_catalog> (vcd_subscribed_catalog)
+[item]: </providers/schubergphilis/vcd/latest/docs/resources/catalog_item> (vcd_catalog_item)
+[media]: </providers/schubergphilis/vcd/latest/docs/resources/catalog_media> (vcd_catalog_media)
+[template]: </providers/schubergphilis/vcd/latest/docs/resources/catalog_vapp_template> (vcd_catalog_vapp_template)
 

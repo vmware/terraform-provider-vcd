@@ -42,4 +42,4 @@ The following arguments are supported:
 * `name` - (Required) A unique name for existing Dynamic Security Group
 
 All the arguments and attributes defined in
-[`vcd_nsxt_dynamic_security_group`](/providers/vmware/vcd/latest/docs/resources/nsxt_dynamic_security_group) resource are available.
+[`vcd_nsxt_dynamic_security_group`](/providers/schubergphilis/vcd/latest/docs/resources/nsxt_dynamic_security_group) resource are available.

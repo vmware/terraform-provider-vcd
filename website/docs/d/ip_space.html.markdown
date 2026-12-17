@@ -42,4 +42,4 @@ The following arguments are supported:
 ## Attribute Reference
 
 All the arguments and attributes defined in
-[`vcd_ip_space`](/providers/vmware/vcd/latest/docs/resources/ip_space) resource are available.
+[`vcd_ip_space`](/providers/schubergphilis/vcd/latest/docs/resources/ip_space) resource are available.

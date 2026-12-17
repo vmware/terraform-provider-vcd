@@ -78,7 +78,7 @@ The following arguments are supported:
 * `ip_space_id` - (Required) IP Space ID configuration
 * `associated_interface_ids_id` - (Optional; *v3.14+*, *VCD 10.5+*) A set of Tier-0 Router Interface
   IDs that can be associated with the Uplink. Data Source
-  [vcd_nsxt_tier0_router_interface](/providers/vmware/vcd/latest/docs/data-sources/nsxt_tier0_router_interface)
+  [vcd_nsxt_tier0_router_interface](/providers/schubergphilis/vcd/latest/docs/data-sources/nsxt_tier0_router_interface)
   can help to look it up.
 
 ## Attribute Reference

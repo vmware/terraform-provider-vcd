@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------------------------------------
 # CSE 4.1 TKGm cluster creation:
 #
-# * Please read the guide at https://registry.terraform.io/providers/vmware/vcd/latest/docs/guides/container_service_extension_4_x_cluster_management
+# * Please read the guide at https://registry.terraform.io/providers/schubergphilis/vcd/latest/docs/guides/container_service_extension_4_x_cluster_management
 #   before applying this configuration.
 #
 # * Please make sure to have CSE v4.1 installed in your VCD appliance and the CSE Server is correctly running.
@@ -16,7 +16,7 @@
 terraform {
   required_providers {
     vcd = {
-      source  = "vmware/vcd"
+      source  = "schubergphilis/vcd"
       version = ">= 3.11"
     }
   }
@@ -107,7 +107,7 @@ locals {
     SERVICE_CIDR = var.service_cidr
 
     # Extra required information. Please read the guide at
-    # https://registry.terraform.io/providers/vmware/vcd/latest/docs/guides/container_service_extension_4_x_cluster_management
+    # https://registry.terraform.io/providers/schubergphilis/vcd/latest/docs/guides/container_service_extension_4_x_cluster_management
     # to know how to obtain these required parameters.
     TKR_VERSION = var.tkr_version
     TKGVERSION  = var.tkg_version
@@ -155,7 +155,7 @@ resource "vcd_rde" "k8s_cluster_instance" {
 
   # Be careful, as updating "input_entity" will make the cluster unstable if not done correctly.
   # CSE requires sending back the cluster status that is saved into the "computed_entity" attribute once it is created.
-  # Read more: https://registry.terraform.io/providers/vmware/vcd/latest/docs/guides/container_service_extension_4_x_cluster_management#updating-a-kubernetes-cluster
+  # Read more: https://registry.terraform.io/providers/schubergphilis/vcd/latest/docs/guides/container_service_extension_4_x_cluster_management#updating-a-kubernetes-cluster
   # You can remove this lifecycle constraint once the "input_entity" JSON contains the cluster status and other generated attributes that were not present
   # in the initial payload.
   lifecycle {

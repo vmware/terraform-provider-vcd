@@ -38,4 +38,4 @@ The following arguments are supported:
 ## Attribute Reference
 
 All the arguments and attributes defined in
-[`vcd_nsxt_route_advertisement`](/providers/vmware/vcd/latest/docs/resources/nsxt_route_advertisement) resource are available.
+[`vcd_nsxt_route_advertisement`](/providers/schubergphilis/vcd/latest/docs/resources/nsxt_route_advertisement) resource are available.

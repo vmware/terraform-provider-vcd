@@ -28,5 +28,5 @@ The following arguments are supported:
 
 ## Attribute reference
 
-All properties defined in [vcd_nsxt_segment_profile_template](/providers/vmware/vcd/latest/docs/resources/nsxt_segment_profile_template)
+All properties defined in [vcd_nsxt_segment_profile_template](/providers/schubergphilis/vcd/latest/docs/resources/nsxt_segment_profile_template)
 resource are available.

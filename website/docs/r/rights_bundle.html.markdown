@@ -79,5 +79,5 @@ at this stage will show the difference between the minimal configuration file an
 
 ## More information
 
-See [Roles management](/providers/vmware/vcd/latest/docs/guides/roles_management) for a broader description of how rights bundles and
+See [Roles management](/providers/schubergphilis/vcd/latest/docs/guides/roles_management) for a broader description of how rights bundles and
 rights work together.

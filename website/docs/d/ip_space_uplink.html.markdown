@@ -29,4 +29,4 @@ The following arguments are supported:
 ## Attribute Reference
 
 All the arguments and attributes defined in
-[`vcd_ip_space_uplink`](/providers/vmware/vcd/latest/docs/resources/ip_space_uplink) resource are available.
+[`vcd_ip_space_uplink`](/providers/schubergphilis/vcd/latest/docs/resources/ip_space_uplink) resource are available.

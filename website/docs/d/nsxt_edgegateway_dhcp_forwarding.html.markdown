@@ -44,5 +44,5 @@ The following arguments are supported:
 ## Attribute Reference
 
 All the arguments and attributes defined in
-[`vcd_nsxt_edgegateway_dhcp_forwarding`](/providers/vmware/vcd/latest/docs/resources/nsxt_edgegateway_dhcp_forwarding)
+[`vcd_nsxt_edgegateway_dhcp_forwarding`](/providers/schubergphilis/vcd/latest/docs/resources/nsxt_edgegateway_dhcp_forwarding)
 resource are available.

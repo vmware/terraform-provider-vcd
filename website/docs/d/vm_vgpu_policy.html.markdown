@@ -29,5 +29,5 @@ The following arguments are supported:
 
 * `name` - (Required) The name of the VM vGPU policy.
 
-All arguments defined in [`vcd_vm_vgpu_policy`](/providers/vmware/vcd/latest/docs/resources/vm_vgpu_policy#argument-reference) are supported.
+All arguments defined in [`vcd_vm_vgpu_policy`](/providers/schubergphilis/vcd/latest/docs/resources/vm_vgpu_policy#argument-reference) are supported.
 

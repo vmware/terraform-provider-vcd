@@ -40,5 +40,5 @@ The following arguments are supported:
 
 ## Attribute Reference
 
-All the arguments from [the `vcd_catalog_access_control` resource](/providers/vmware/vcd/latest/docs/resources/catalog_access_control)
+All the arguments from [the `vcd_catalog_access_control` resource](/providers/schubergphilis/vcd/latest/docs/resources/catalog_access_control)
 are available as read-only.

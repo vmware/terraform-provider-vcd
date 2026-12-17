@@ -40,10 +40,10 @@ The following arguments are supported:
 
 * `org` - (Optional) The name of organization to which the edge gateway belongs. Optional if defined at provider level.
 * `edge_gateway_id` - (Required) An ID of NSX-T Edge Gateway. Can be looked up using
-  [vcd_nsxt_edgegateway](/providers/vmware/vcd/latest/docs/data-sources/nsxt_edgegateway) data source
+  [vcd_nsxt_edgegateway](/providers/schubergphilis/vcd/latest/docs/data-sources/nsxt_edgegateway) data source
 * `name` - (Required) Name of existing ALB Pool.
 
 ## Attribute Reference
 
 All the arguments and attributes defined in
-[`vcd_nsxt_alb_pool`](/providers/vmware/vcd/latest/docs/resources/nsxt_alb_pool) resource are available.
+[`vcd_nsxt_alb_pool`](/providers/schubergphilis/vcd/latest/docs/resources/nsxt_alb_pool) resource are available.

@@ -78,7 +78,7 @@ function terraform_binary_path {
     # if terraform executable is 0.13+, we use the new path
     if [[ $tversion_major -gt 0 || $tversion_major -eq 0 && $tversion_minor -gt 12 ]]
     then
-        target_dir=.terraform.d/plugins/registry.terraform.io/vmware/vcd/$bare_version/$arch
+        target_dir=.terraform.d/plugins/registry.terraform.io/schubergphilis/vcd/$bare_version/$arch
     fi
 
     echo $target_dir
@@ -154,7 +154,7 @@ function add_versions_config {
 terraform {
   required_providers {
     vcd = {
-      source  = "vmware/vcd"
+      source  = "schubergphilis/vcd"
       version = "$used_version"
     }
   }

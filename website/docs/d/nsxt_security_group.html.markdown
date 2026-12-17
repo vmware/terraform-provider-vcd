@@ -49,4 +49,4 @@ The following arguments are supported:
 * `owner_id` - Parent VDC or VDC Group ID.
  
 All the arguments and attributes defined in
-[`vcd_nsxt_security_group`](/providers/vmware/vcd/latest/docs/resources/nsxt_security_group) resource are available.
+[`vcd_nsxt_security_group`](/providers/schubergphilis/vcd/latest/docs/resources/nsxt_security_group) resource are available.

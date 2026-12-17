@@ -40,5 +40,5 @@ The following arguments are supported:
 ## Attribute Reference
 
 All the arguments and attributes defined in
-[`vcd_nsxt_network_dhcp_binding`](/providers/vmware/vcd/latest/docs/resources/nsxt_network_dhcp_binding)
+[`vcd_nsxt_network_dhcp_binding`](/providers/schubergphilis/vcd/latest/docs/resources/nsxt_network_dhcp_binding)
 resource are available.

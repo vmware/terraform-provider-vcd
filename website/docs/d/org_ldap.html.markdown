@@ -33,4 +33,4 @@ The following arguments are supported:
 ## Attribute Reference
 
 All the arguments and attributes defined in
-[`vcd_org_ldap`](/providers/vmware/vcd/latest/docs/resources/org_ldap) resource are available.
+[`vcd_org_ldap`](/providers/schubergphilis/vcd/latest/docs/resources/org_ldap) resource are available.

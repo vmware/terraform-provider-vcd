@@ -195,6 +195,6 @@ $ terraform import vcd_vm_vgpu_policy.imported urn:vcloud:vdcComputePolicy:446d6
 ```
 
 [docs-import]:https://www.terraform.io/docs/import/
-[cpu]:/providers/vmware/vcd/latest/docs/resources/vm_sizing_policy#cpu
-[memory]:/providers/vmware/vcd/latest/docs/resources/vm_sizing_policy#memory
+[cpu]:/providers/schubergphilis/vcd/latest/docs/resources/vm_sizing_policy#cpu
+[memory]:/providers/schubergphilis/vcd/latest/docs/resources/vm_sizing_policy#memory
 

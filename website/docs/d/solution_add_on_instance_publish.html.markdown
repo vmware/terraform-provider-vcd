@@ -30,5 +30,5 @@ The following arguments are supported:
 ## Attribute Reference
 
 All the arguments and attributes defined in
-[`vcd_solution_add_on_instance_publish`](/providers/vmware/vcd/latest/docs/resources/solution_add_on_instance_publish) resource are
+[`vcd_solution_add_on_instance_publish`](/providers/schubergphilis/vcd/latest/docs/resources/solution_add_on_instance_publish) resource are
 available.

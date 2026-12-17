@@ -40,26 +40,26 @@ A Service Engine Group has a unique set of compute characteristics that are defi
 The following list of resources and matching data sources exists to perform ALB infrastructure
 setup for providers:
 
-* [vcd_nsxt_alb_controller](/providers/vmware/vcd/latest/docs/resources/nsxt_alb_controller)
-* [vcd_nsxt_alb_cloud](/providers/vmware/vcd/latest/docs/resources/nsxt_alb_cloud)
-* [vcd_nsxt_alb_service_engine_group](/providers/vmware/vcd/latest/docs/resources/nsxt_alb_service_engine_group)
+* [vcd_nsxt_alb_controller](/providers/schubergphilis/vcd/latest/docs/resources/nsxt_alb_controller)
+* [vcd_nsxt_alb_cloud](/providers/schubergphilis/vcd/latest/docs/resources/nsxt_alb_cloud)
+* [vcd_nsxt_alb_service_engine_group](/providers/schubergphilis/vcd/latest/docs/resources/nsxt_alb_service_engine_group)
 
 Additionally, there is a data source only to help lookup ALB Importable Clouds helping to populate 
-[vcd_nsxt_alb_cloud](/providers/vmware/vcd/latest/docs/resources/nsxt_alb_cloud):
+[vcd_nsxt_alb_cloud](/providers/schubergphilis/vcd/latest/docs/resources/nsxt_alb_cloud):
 
-* [vcd_nsxt_alb_importable_cloud](/providers/vmware/vcd/latest/docs/data-sources/nsxt_alb_importable_cloud)
+* [vcd_nsxt_alb_importable_cloud](/providers/schubergphilis/vcd/latest/docs/data-sources/nsxt_alb_importable_cloud)
 
 Above resources and data sources cover infrastructure setup for providers. The next two resources 
 still *require provider rights*, but help to enable ALB for tenants on particular NSX-T Edge Gateway:
 
-* [vcd_nsxt_alb_settings](/providers/vmware/vcd/latest/docs/resources/nsxt_alb_settings)
-* [vcd_nsxt_alb_edgegateway_service_engine_group](/providers/vmware/vcd/latest/docs/resources/nsxt_alb_edgegateway_service_engine_group)
+* [vcd_nsxt_alb_settings](/providers/schubergphilis/vcd/latest/docs/resources/nsxt_alb_settings)
+* [vcd_nsxt_alb_edgegateway_service_engine_group](/providers/schubergphilis/vcd/latest/docs/resources/nsxt_alb_edgegateway_service_engine_group)
 
 
 Finally, the remaining two resources help tenants to manage their ALB configurations:
 
-* [vcd_nsxt_alb_pool](/providers/vmware/vcd/latest/docs/resources/nsxt_alb_pool)
-* [vcd_nsxt_alb_virtual_service](/providers/vmware/vcd/latest/docs/resources/nsxt_alb_virtual_service)
+* [vcd_nsxt_alb_pool](/providers/schubergphilis/vcd/latest/docs/resources/nsxt_alb_pool)
+* [vcd_nsxt_alb_virtual_service](/providers/schubergphilis/vcd/latest/docs/resources/nsxt_alb_virtual_service)
 
 -> Examples below demonstrate a working setup, but do not cover all capabilities. More information about capabilities of
 each resource are outlined in their own documentation pages.
@@ -71,13 +71,13 @@ each resource are outlined in their own documentation pages.
 The following snippet will do the following:
 
 * Register ALB Controller using
-  [vcd_nsxt_alb_controller](/providers/vmware/vcd/latest/docs/resources/nsxt_alb_controller) resource
+  [vcd_nsxt_alb_controller](/providers/schubergphilis/vcd/latest/docs/resources/nsxt_alb_controller) resource
 * Look up available Clouds to import using
-  [vcd_nsxt_alb_importable_cloud](/providers/vmware/vcd/latest/docs/data-sources/nsxt_alb_importable_cloud) data source
-* Define ALB Cloud in VCD using [vcd_nsxt_alb_cloud](/providers/vmware/vcd/latest/docs/resources/nsxt_alb_cloud)
+  [vcd_nsxt_alb_importable_cloud](/providers/schubergphilis/vcd/latest/docs/data-sources/nsxt_alb_importable_cloud) data source
+* Define ALB Cloud in VCD using [vcd_nsxt_alb_cloud](/providers/schubergphilis/vcd/latest/docs/resources/nsxt_alb_cloud)
   resource
 * Define a Service Engine Group
-  [vcd_nsxt_alb_service_engine_group](/providers/vmware/vcd/latest/docs/resources/nsxt_alb_service_engine_group) which
+  [vcd_nsxt_alb_service_engine_group](/providers/schubergphilis/vcd/latest/docs/resources/nsxt_alb_service_engine_group) which
   can later be assigned to tenant Edge Gateways
 
 
@@ -175,14 +175,14 @@ This part demonstrates how Tenant can handle Pools and Virtual Services once pro
 their part to enable ALB on NSX-T Edge Gateways. It will:
 
 * Look up existing NSX-T Edge Gateway using
-  [vcd_nsxt_edgegateway](/providers/vmware/vcd/latest/docs/resources/nsxt_edgegateway) data source
+  [vcd_nsxt_edgegateway](/providers/schubergphilis/vcd/latest/docs/resources/nsxt_edgegateway) data source
 * Look up Service Engine Groups that are available for this NSX-T Edge Gateway using
-  [vcd_nsxt_alb_edgegateway_service_engine_group](/providers/vmware/vcd/latest/docs/resources/nsxt_alb_edgegateway_service_engine_group)
+  [vcd_nsxt_alb_edgegateway_service_engine_group](/providers/schubergphilis/vcd/latest/docs/resources/nsxt_alb_edgegateway_service_engine_group)
   data source
-* Set up an ALB Pool with 3 members using [vcd_nsxt_alb_pool](/providers/vmware/vcd/latest/docs/resources/nsxt_alb_pool)
+* Set up an ALB Pool with 3 members using [vcd_nsxt_alb_pool](/providers/schubergphilis/vcd/latest/docs/resources/nsxt_alb_pool)
   resource
 * Expose a Virtual Service using
-  [vcd_nsxt_alb_virtual_service](/providers/vmware/vcd/latest/docs/resources/nsxt_alb_virtual_service) resource which
+  [vcd_nsxt_alb_virtual_service](/providers/schubergphilis/vcd/latest/docs/resources/nsxt_alb_virtual_service) resource which
   combines all the data
 
 ```hcl

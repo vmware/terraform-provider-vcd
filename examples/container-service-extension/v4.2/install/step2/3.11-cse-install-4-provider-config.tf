@@ -1,7 +1,7 @@
 # ------------------------------------------------------------------------------------------------------------
 # CSE 4.2 installation, step 2:
 #
-# * Please read the guide at https://registry.terraform.io/providers/vmware/vcd/latest/docs/guides/container_service_extension_4_x_install
+# * Please read the guide at https://registry.terraform.io/providers/schubergphilis/vcd/latest/docs/guides/container_service_extension_4_x_install
 #   before applying this configuration.
 #
 # * The installation process is split into two steps as the first one creates a CSE admin user that needs to be
@@ -11,12 +11,12 @@
 #   Other than that, this snippet should be applied as it is.
 # ------------------------------------------------------------------------------------------------------------
 
-# VCD Provider configuration. It must be v3.14.1 and configured with a System administrator account.
+# VCD Provider configuration. It must be v3.15.0 or above and configured with a System administrator account.
 terraform {
   required_providers {
     vcd = {
-      source  = "vmware/vcd"
-      version = "3.14.1"
+      source  = "schubergphilis/vcd"
+      version = ">= 3.15.0"
     }
     time = {
       source  = "hashicorp/time"

@@ -12,7 +12,7 @@ description: |-
 Supported in provider *v3.14+* and VCD 10.5.1+.
 
 Provides a resource to manage API Filters in VMware Cloud Director. An API Filter allows to extend VCD API with customised URLs
-that can be redirected to an [`vcd_external_endpoint`](/providers/vmware/vcd/latest/docs/resources/external_endpoint).
+that can be redirected to an [`vcd_external_endpoint`](/providers/schubergphilis/vcd/latest/docs/resources/external_endpoint).
 
 ~> Only `System Administrator` can create this resource.
 
@@ -41,7 +41,7 @@ resource "vcd_api_filter" "af" {
 
 The following arguments are supported:
 
-* `external_endpoint_id` - (Required) ID of the [External Endpoint](/providers/vmware/vcd/latest/docs/resources/external_endpoint) where this API Filter will process the requests to
+* `external_endpoint_id` - (Required) ID of the [External Endpoint](/providers/schubergphilis/vcd/latest/docs/resources/external_endpoint) where this API Filter will process the requests to
 * `url_matcher_pattern` - (Required) Request URL pattern, written as a regular expression. This argument cannot exceed 1024 characters.
   In most cases, it should end with `.*` (it is like a suffix) which specifies that all the parts of the URL coming after (like parameters) will be redirected to an external endpoint.
   It is important to note that in the case of `url_matcher_scope=EXT_UI_TENANT`, the tenant name is not part of the pattern, it will match the request after the tenant name - if request

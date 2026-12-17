@@ -45,11 +45,11 @@ The following arguments are supported:
 
 * `org` - (Optional) The name of organization to which the edge gateway belongs. Optional if defined at provider level.
 * `edge_gateway_id` - (Required) An ID of NSX-T Edge Gateway. Can be looked up using
-  [vcd_nsxt_edgegateway](/providers/vmware/vcd/latest/docs/data-sources/nsxt_edgegateway) data source
+  [vcd_nsxt_edgegateway](/providers/schubergphilis/vcd/latest/docs/data-sources/nsxt_edgegateway) data source
 * `name` - (Required) A name of existing BGP IP Prefix List in specified Edge Gateway
 
 ## Attribute Reference
 
 All the arguments and attributes defined in
-[`vcd_nsxt_edgegateway_bgp_ip_prefix_list`](/providers/vmware/vcd/latest/docs/resources/nsxt_edgegateway_bgp_ip_prefix_list)
+[`vcd_nsxt_edgegateway_bgp_ip_prefix_list`](/providers/schubergphilis/vcd/latest/docs/resources/nsxt_edgegateway_bgp_ip_prefix_list)
 resource are available.

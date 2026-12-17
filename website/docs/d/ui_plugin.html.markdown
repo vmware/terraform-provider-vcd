@@ -42,7 +42,7 @@ The following arguments are supported:
 
 ## Attribute Reference
 
-All **attributes** defined in [`vcd_ui_plugin`](/providers/vmware/vcd/latest/docs/resources/ui_plugin#attribute-reference) are supported.
+All **attributes** defined in [`vcd_ui_plugin`](/providers/schubergphilis/vcd/latest/docs/resources/ui_plugin#attribute-reference) are supported.
 
 Also, the arguments `enabled`, `tenant_ids`, `provider_scoped` and `tenant_scoped` that are defined in the same resource
 are available as read-only attributes. 

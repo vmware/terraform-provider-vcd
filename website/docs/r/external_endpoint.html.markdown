@@ -12,7 +12,7 @@ description: |-
 Supported in provider *v3.14+* and VCD 10.5.1+.
 
 Provides a resource to manage External Endpoints in VMware Cloud Director. An External Endpoint holds information for the
-HTTPS endpoint which requests will be proxied to when using a [`vcd_api_filter`](/providers/vmware/vcd/latest/docs/resources/api_filter).
+HTTPS endpoint which requests will be proxied to when using a [`vcd_api_filter`](/providers/schubergphilis/vcd/latest/docs/resources/api_filter).
 
 ~> Only `System Administrator` can create this resource.
 

@@ -16,7 +16,7 @@ You must use `System Adminstrator` account in `provider` configuration
 and then provide `org` and `owner_id` arguments for Edge Gateway to work.
 
 This resource supports **IP Spaces** - read [IP Spaces guide
-page](https://registry.terraform.io/providers/vmware/vcd/latest/docs/guides/ip_spaces) for more
+page](https://registry.terraform.io/providers/schubergphilis/vcd/latest/docs/guides/ip_spaces) for more
 information.
 
 ## Example Usage (Simple case)
@@ -311,8 +311,8 @@ The following arguments are supported:
 * `vdc` - (Optional) **Deprecated** in favor of `owner_id`. The name of VDC that owns the edge
   gateway. Can be inherited from `provider` configuration if not defined here.
 * `owner_id` - (Optional, *v3.6+*,*VCD 10.2+*) The ID of VDC or VDC Group. **Note:** Data sources
-  [vcd_vdc_group](/providers/vmware/vcd/latest/docs/data-sources/vdc_group) or
-  [vcd_org_vdc](/providers/vmware/vcd/latest/docs/data-sources/org_vdc) can be used to lookup IDs by
+  [vcd_vdc_group](/providers/schubergphilis/vcd/latest/docs/data-sources/vdc_group) or
+  [vcd_org_vdc](/providers/schubergphilis/vcd/latest/docs/data-sources/org_vdc) can be used to lookup IDs by
   name.
 
 ~> Only one of `vdc` or `owner_id` can be specified. `owner_id` takes precedence over `vdc`
@@ -329,13 +329,13 @@ definition at provider level.
 
 * `name` - (Required) A unique name for the edge gateway.
 * `description` - (Optional) A unique name for the edge gateway.
-* `external_network_id` - (Required) An external network ID. **Note:** Data source [vcd_external_network_v2](/providers/vmware/vcd/latest/docs/data-sources/external_network_v2)
+* `external_network_id` - (Required) An external network ID. **Note:** Data source [vcd_external_network_v2](/providers/schubergphilis/vcd/latest/docs/data-sources/external_network_v2)
 can be used to lookup ID by name.
 * `edge_cluster_id` - (Optional) Specific Edge Cluster ID if required
 * `dedicate_external_network` - (Optional) Dedicating the external network will enable Route Advertisement for this Edge Gateway. Default `false`.
 * `non_distributed_routing_enabled` - (Optional, *v3.14+*) Non-Distributed routing will allow
   tenants the [option of connecting Org Vdc networks to the Service
-  Router](providers/vmware/vcd/latest/docs/resources/network_routed_v2#interface_type). This would
+  Router](providers/schubergphilis/vcd/latest/docs/resources/network_routed_v2#interface_type). This would
   force all VM traffic through the service router for that network. Default `false`.
 * `deployment_mode` - (Optional, *v3.14+*, *VCD 10.6+*) `ACTIVE_STANDBY` (default) or
   `DISTRIBUTED_ONLY` (VCD 10.6+). Distributed-only does not provide services that run on service
@@ -503,7 +503,7 @@ terraform import vcd_nsxt_edgegateway.nsxt-edge my-org.nsxt-vdc.nsxt-edge
 ```
 
 * **Note 1**: the separator can be changed using `Provider.import_separator` or variable `VCD_IMPORT_SEPARATOR`
-* **Note 2**: it is possible to list all available NSX-T edge gateways using data source [vcd_resource_list](/providers/vmware/vcd/latest/docs/data-sources/resource_list#vcd_nsxt_edgegateway)
+* **Note 2**: it is possible to list all available NSX-T edge gateways using data source [vcd_resource_list](/providers/schubergphilis/vcd/latest/docs/data-sources/resource_list#vcd_nsxt_edgegateway)
 
 [docs-import]:https://www.terraform.io/docs/import/
 

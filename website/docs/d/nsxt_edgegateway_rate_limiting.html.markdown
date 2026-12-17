@@ -43,5 +43,5 @@ The following arguments are supported:
 ## Attribute Reference
 
 All the arguments and attributes defined in
-[`vcd_nsxt_edgegateway_rate_limiting`](/providers/vmware/vcd/latest/docs/resources/nsxt_edgegateway_rate_limiting)
+[`vcd_nsxt_edgegateway_rate_limiting`](/providers/schubergphilis/vcd/latest/docs/resources/nsxt_edgegateway_rate_limiting)
 resource are available.

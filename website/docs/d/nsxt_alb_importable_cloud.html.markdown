@@ -17,7 +17,7 @@ Cloud configured in ALB Controller.
 ~> Only `System Administrator` can use this data source.
 
 ~> VCD 10.3.0 has a caching bug which prevents listing importable clouds immediately after [ALB
-Controller](/providers/vmware/vcd/latest/docs/resources/nsxt_alb_controller) is created. This data should be
+Controller](/providers/schubergphilis/vcd/latest/docs/resources/nsxt_alb_controller) is created. This data should be
 available 15 minutes after the Controller is created.
 
 ## Example Usage

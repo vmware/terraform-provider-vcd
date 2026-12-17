@@ -17,7 +17,7 @@ multiple objects into IP Sets helps reduce the total number of firewall rules to
 -> Starting with **v3.6.0** `vcd_nsxt_ip_set` added support for VDC Groups.
 The `vdc` field (in resource or inherited from provider configuration) is deprecated, as `vcd_nsxt_ip_set` will
 inherit the VDC Group or VDC membership from a parent Edge Gateway specified in the `edge_gateway_id` field.
-More about VDC Group support in a [VDC Groups guide](/providers/vmware/vcd/latest/docs/guides/vdc_groups).
+More about VDC Group support in a [VDC Groups guide](/providers/schubergphilis/vcd/latest/docs/guides/vdc_groups).
 
 ## Example Usage (IP Set with multiple IP address ranges defined)
 

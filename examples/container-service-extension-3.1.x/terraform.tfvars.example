@@ -1,6 +1,6 @@
 # ------------------------------------------------------------------------------------------------------------
 # WARNING: This CSE installation method is deprecated in favor of CSE v4.x. Please have a look at
-#          https://registry.terraform.io/providers/vmware/vcd/latest/docs/guides/container_service_extension_4_x_install
+#          https://registry.terraform.io/providers/schubergphilis/vcd/latest/docs/guides/container_service_extension_4_x_install
 # ------------------------------------------------------------------------------------------------------------
 
 # Change configuration to your needs and rename to 'terraform.tfvars'
@@ -27,7 +27,7 @@ org-name = "cse_org"
 vdc-name = "cse_vdc"
 
 storage-profile = "*"               # Select a valid name for Storage Profile in System admin UI
-vdc-allocation  = "AllocationVApp"  # https://registry.terraform.io/providers/vmware/vcd/latest/docs/resources/org_vdc#allocation_model
+vdc-allocation  = "AllocationVApp"  # https://registry.terraform.io/providers/schubergphilis/vcd/latest/docs/resources/org_vdc#allocation_model
 vdc-provider    = "nsxTPvdc1"       # Select a valid name for Provider VCD in System admin UI
 vdc-netpool     = "NSX-T Overlay 1" # Select a valid name for Network Pool in System admin UI
 

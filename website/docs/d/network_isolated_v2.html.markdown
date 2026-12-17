@@ -57,11 +57,11 @@ and inherited from provider configuration)
 
 ## Attribute reference
 
-All attributes defined in [isolated network resource](/providers/vmware/vcd/latest/docs/resources/network_isolated_v2#attribute-reference) are supported.
+All attributes defined in [isolated network resource](/providers/schubergphilis/vcd/latest/docs/resources/network_isolated_v2#attribute-reference) are supported.
 
 ## Filter arguments
 
 * `name_regex` - (Optional) matches the name using a regular expression.
 * `ip` - (Optional) matches the IP of the resource using a regular expression.
 
-See [Filters reference](/providers/vmware/vcd/latest/docs/guides/data_source_filters) for details and examples.
+See [Filters reference](/providers/schubergphilis/vcd/latest/docs/guides/data_source_filters) for details and examples.

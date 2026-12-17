@@ -31,5 +31,5 @@ resource "vcd_nsxt_ipsec_vpn_tunnel" "first-tunnel" {
 
 /*
 This example uses default security profile, but it can be customized using 
-security_profile_customization block (https://registry.terraform.io/providers/vmware/vcd/latest/docs/resources/nsxt_ipsec_vpn_tunnel#security-profile-customization).
+security_profile_customization block (https://registry.terraform.io/providers/schubergphilis/vcd/latest/docs/resources/nsxt_ipsec_vpn_tunnel#security-profile-customization).
   */

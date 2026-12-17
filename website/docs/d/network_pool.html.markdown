@@ -28,4 +28,4 @@ The following arguments are supported:
 
 ## Attribute reference
 
-All the attributes and arguments of the corresponding resource [vcd_network_pool](/providers/vmware/vcd/latest/docs/resources/network_pool) are supported
+All the attributes and arguments of the corresponding resource [vcd_network_pool](/providers/schubergphilis/vcd/latest/docs/resources/network_pool) are supported

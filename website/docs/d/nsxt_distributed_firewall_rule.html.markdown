@@ -11,7 +11,7 @@ description: |-
 The Distributed Firewall data source reads a single rule for a particular VDC Group.
 
 -> There is a different data source
-[`vcd_nsxt_distributed_firewall`](/providers/vmware/vcd/latest/docs/data-sources/nsxt_distributed_firewall)
+[`vcd_nsxt_distributed_firewall`](/providers/schubergphilis/vcd/latest/docs/data-sources/nsxt_distributed_firewall)
 resource available that can fetch all firewall rules.
 
 ## Example Usage
@@ -42,5 +42,5 @@ The following arguments are supported:
 ## Attribute Reference
 
 All the arguments and attributes defined in
-[`vcd_nsxt_distributed_firewall_rule`](/providers/vmware/vcd/latest/docs/resources/nsxt_distributed_firewall_rule)
+[`vcd_nsxt_distributed_firewall_rule`](/providers/schubergphilis/vcd/latest/docs/resources/nsxt_distributed_firewall_rule)
 resource are available.

@@ -1,7 +1,7 @@
 terraform {
   required_providers {
     vcd = {
-      source  = "vmware/vcd"
+      source  = "schubergphilis/vcd"
       version = ">=3.13.0"
     }
   }

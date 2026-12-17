@@ -33,5 +33,5 @@ The following arguments are supported:
 ## Attribute Reference
 
 All the arguments and attributes defined in
-[`vcd_nsxt_alb_virtual_service_http_resp_rules`](/providers/vmware/vcd/latest/docs/resources/nsxt_alb_virtual_service_http_resp_rules)
+[`vcd_nsxt_alb_virtual_service_http_resp_rules`](/providers/schubergphilis/vcd/latest/docs/resources/nsxt_alb_virtual_service_http_resp_rules)
 resource are available.

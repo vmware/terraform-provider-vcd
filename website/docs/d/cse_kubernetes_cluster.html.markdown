@@ -21,7 +21,7 @@ Supports the following **Container Service Extension** versions:
 * 4.2.2
 * 4.2.3
 
--> To install CSE in VMware Cloud Director, please follow [this guide](/providers/vmware/vcd/latest/docs/guides/container_service_extension_4_x_install)
+-> To install CSE in VMware Cloud Director, please follow [this guide](/providers/schubergphilis/vcd/latest/docs/guides/container_service_extension_4_x_install)
 
 ## Example Usage with ID
 
@@ -64,5 +64,5 @@ The following arguments are supported:
 
 ## Attribute Reference
 
-All attributes defined in [vcd_cse_kubernetes_cluster](/providers/vmware/vcd/latest/docs/resources/cse_kubernetes_cluster) resource are supported.
+All attributes defined in [vcd_cse_kubernetes_cluster](/providers/schubergphilis/vcd/latest/docs/resources/cse_kubernetes_cluster) resource are supported.
 Also, the resource arguments are also available as read-only attributes.

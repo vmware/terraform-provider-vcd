@@ -31,4 +31,4 @@ The following arguments are supported:
 ## Attribute Reference
 
 All the arguments and attributes defined in
-[`vcd_dse_registry_configuration`](/providers/vmware/vcd/latest/docs/resources/dse_registry_configuration) resource are available.
+[`vcd_dse_registry_configuration`](/providers/schubergphilis/vcd/latest/docs/resources/dse_registry_configuration) resource are available.

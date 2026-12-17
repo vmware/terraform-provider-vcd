@@ -10,8 +10,8 @@ description: |-
 
 ~> This feature is **experimental** and may change in future
 
-Provides the capability of invoking an existing [RDE Interface Behavior](/providers/vmware/vcd/latest/docs/resources/rde_interface_behavior)
-or [RDE Type Behavior](/providers/vmware/vcd/latest/docs/resources/rde_type_behavior) in VMware Cloud Director.
+Provides the capability of invoking an existing [RDE Interface Behavior](/providers/schubergphilis/vcd/latest/docs/resources/rde_interface_behavior)
+or [RDE Type Behavior](/providers/schubergphilis/vcd/latest/docs/resources/rde_type_behavior) in VMware Cloud Director.
 
 Supported in provider *v3.11+*
 
@@ -79,9 +79,9 @@ output "rde_behavior_invocation_output" {
 
 The following arguments are supported:
 
-* `rde_id` - (Required) The ID of the [RDE](/providers/vmware/vcd/latest/docs/resources/rde) which Behavior will be invoked
-* `behavior_id` - (Required) The ID of the [RDE Interface Behavior](/providers/vmware/vcd/latest/docs/resources/rde_interface_behavior) or
-  the [RDE Interface Behavior](/providers/vmware/vcd/latest/docs/resources/rde_type_behavior) to invoke
+* `rde_id` - (Required) The ID of the [RDE](/providers/schubergphilis/vcd/latest/docs/resources/rde) which Behavior will be invoked
+* `behavior_id` - (Required) The ID of the [RDE Interface Behavior](/providers/schubergphilis/vcd/latest/docs/resources/rde_interface_behavior) or
+  the [RDE Interface Behavior](/providers/schubergphilis/vcd/latest/docs/resources/rde_type_behavior) to invoke
 * `arguments` - (*Deprecated*; Optional) A map with the arguments of the invocation. Deprecated in favor of `arguments_json`
 * `arguments_json` - (Optional) A JSON string with the arguments of the invocation. The built-in function `jsonencode` can
   be used to set it.

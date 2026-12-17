@@ -172,7 +172,7 @@ The following arguments are supported:
   when connected as sysadmin working across different organisations.
 * `name` - (Required) A name for ALB Virtual Service
 * `edge_gateway_id` - (Required) An ID of NSX-T Edge Gateway. Can be looked up using
-  [vcd_nsxt_edgegateway](/providers/vmware/vcd/latest/docs/data-sources/nsxt_edgegateway) data source
+  [vcd_nsxt_edgegateway](/providers/schubergphilis/vcd/latest/docs/data-sources/nsxt_edgegateway) data source
 * `description` - (Optional) An optional description ALB Virtual Service
 * `pool_id` - (Required) A reference to ALB Pool. Can be looked up using `vcd_nsxt_alb_pool` resource or data
   source

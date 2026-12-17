@@ -58,7 +58,7 @@ The following arguments are supported:
 
 ## Attribute Reference
 
-All attributes defined in [edge gateway resource](/providers/vmware/vcd/latest/docs/resources/edgegateway#attribute-reference) are supported.
+All attributes defined in [edge gateway resource](/providers/schubergphilis/vcd/latest/docs/resources/edgegateway#attribute-reference) are supported.
 
 ## Filter arguments
 
@@ -66,5 +66,5 @@ All attributes defined in [edge gateway resource](/providers/vmware/vcd/latest/d
 
 * `name_regex` - (Optional) matches the name using a regular expression.
 
-See [Filters reference](/providers/vmware/vcd/latest/docs/guides/data_source_filters) for details and examples.
+See [Filters reference](/providers/schubergphilis/vcd/latest/docs/guides/data_source_filters) for details and examples.
 

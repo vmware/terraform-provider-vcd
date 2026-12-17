@@ -29,7 +29,7 @@ The following arguments are supported:
 * `name` - (Required) The name of organization to which the edge gateway belongs. Optional if
   defined at provider level.
 * `external_network_id` - (Required) The ID of Provider Gateway. Can be looked up using
-  [vcd_external_network_v2](/providers/vmware/vcd/latest/docs/data-sources/external_network_v2) data
+  [vcd_external_network_v2](/providers/schubergphilis/vcd/latest/docs/data-sources/external_network_v2) data
   source.
 
 ## Attribute Reference
