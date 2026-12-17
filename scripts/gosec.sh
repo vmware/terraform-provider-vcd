@@ -37,20 +37,8 @@ function get_gosec {
     gosec=$(exists_in_path gosec)
     if [ -z "$gosec" -a -n "$GITHUB_ACTIONS" ]
     then
-        curl=$(exists_in_path curl)
-        if [ -z "$curl" ]
-        then
-            echo "'curl' executable not found - Skipping gosec"
-            exit 0
-        fi
-        $curl -sfL $GOSEC_URL > gosec_install.sh
+        GOBIN=$PWD/bin go install github.com/securego/gosec/v2/cmd/gosec@$GOSEC_VERSION > gosec_install.log 2>&1
         exit_code=$?
-        if [ "$exit_code" != "0" ]
-        then
-          echo "Error downloading gosec installer"
-          exit $exit_code
-        fi
-        sh -x gosec_install.sh $GOSEC_VERSION > gosec_install.log 2>&1
         if [ "$exit_code" != "0" ]
         then
           echo "Error installing gosec"

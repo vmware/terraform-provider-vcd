@@ -264,7 +264,7 @@ func resourceVcdProviderVdcCreate(ctx context.Context, d *schema.ResourceData, m
 	var managerReference *types.Reference
 	var networkPoolReference *types.Reference
 	if managerid != "" {
-		managerHref, err = url.JoinPath(vcdClient.Client.VCDHREF.String(), "admin", "extension", "nsxtManagers", managerid)
+		managerHref, err = url.JoinPath(vcdClient.Client.VCDHREF.String(), "admin", "extension", "nsxtManagers", url.PathEscape(managerid))
 		if err != nil {
 			return diag.FromErr(err)
 		}

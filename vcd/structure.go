@@ -355,7 +355,7 @@ func stringOnNotNil(p *string) string {
 
 // Checks if a file exists
 func fileExists(filename string) bool {
-	f, err := os.Stat(filename)
+	f, err := os.Stat(filename) // #nosec G703 -- callers pass file names chosen by the user or by tests
 	if os.IsNotExist(err) {
 		return false
 	}

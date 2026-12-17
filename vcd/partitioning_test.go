@@ -208,7 +208,7 @@ func writeProcessedTests(fileName, line string) {
 	var fileHandler *os.File
 	var err error
 	if fileExists(fileName) {
-		fileHandler, err = os.OpenFile(filepath.Clean(fileName), os.O_WRONLY|os.O_APPEND, os.ModeAppend)
+		fileHandler, err = os.OpenFile(filepath.Clean(fileName), os.O_WRONLY|os.O_APPEND, 0600)
 	} else {
 		fileHandler, err = os.Create(filepath.Clean(fileName))
 	}
