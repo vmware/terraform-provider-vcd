@@ -957,6 +957,116 @@ func getVmNicIndexesWithDhcpEnabled(networkConnectionSection *types.NetworkConne
 	return nicIndexes
 }
 
+// dhcpRefreshQuickCheckSeconds bounds how long a plain Read (as opposed to a Create/Update) waits
+// for DHCP NICs that already have a known-good IP from a previous read. It only needs to be long
+// enough for a couple of WaitForDhcpIpByNicIndexes' 3-second poll ticks.
+const dhcpRefreshQuickCheckSeconds = 15
+
+// previousDhcpNicIps returns, keyed by NIC index, the "ip" value already present in the resource's
+// prior "network" state for each of the given DHCP NIC indexes. The "network" list is always
+// written by readNetworks in NIC index order, so a NIC's position in that prior state matches its
+// index here, as it does in currentNics.
+// A previous IP is only returned when the NIC still has the same MAC address, network and IP
+// allocation mode as in the prior state, so that an IP is never reused for a NIC that was changed
+// outside of Terraform.
+func previousDhcpNicIps(previousNics []interface{}, currentNics []map[string]interface{}, dhcpNicIndexes []int) map[int]string {
+	knownIps := make(map[int]string)
+	for _, nicIndex := range dhcpNicIndexes {
+		if nicIndex < 0 || nicIndex >= len(previousNics) || nicIndex >= len(currentNics) {
+			continue
+		}
+		previousNic, ok := previousNics[nicIndex].(map[string]interface{})
+		if !ok {
+			continue
+		}
+		currentNic := currentNics[nicIndex]
+		sameNic := true
+		for _, field := range []string{"mac", "name", "ip_allocation_mode"} {
+			previousValue, _ := previousNic[field].(string)
+			currentValue, _ := currentNic[field].(string)
+			if previousValue != currentValue {
+				sameNic = false
+				break
+			}
+		}
+		if !sameNic {
+			continue
+		}
+		if ip, ok := previousNic["ip"].(string); ok && ip != "" {
+			knownIps[nicIndex] = ip
+		}
+	}
+	return knownIps
+}
+
+// allDhcpNicIpsKnown reports whether every given NIC index has an entry in knownIps.
+func allDhcpNicIpsKnown(dhcpNicIndexes []int, knownIps map[int]string) bool {
+	for _, nicIndex := range dhcpNicIndexes {
+		if knownIps[nicIndex] == "" {
+			return false
+		}
+	}
+	return true
+}
+
+// dhcpIpWaiter waits up to maxWaitSeconds for the given NICs to report an IP, like
+// govcd.VM.WaitForDhcpIpByNicIndexes. It returns one IP per NIC, empty when none was reported.
+type dhcpIpWaiter func(nicIndexes []int, maxWaitSeconds int) (ips []string, timeout bool, err error)
+
+// setDhcpNicIps waits for the IPs of the DHCP NICs and sets them as "ip" in nets. It returns whether
+// the full configured wait of maxWaitSeconds timed out.
+//
+// A previous apply may already have recorded a working IP for these NICs. On NSX-T backed VDCs
+// there is no DHCP lease API to fall back on, so guest tools reporting is the only source of
+// truth, and some guest OSes are slow - or never - to (re)populate it on a VM that is otherwise up
+// and fine. Without this, every plain refresh/plan would re-run the full network_dhcp_wait_seconds
+// wait for VMs that already have a known-good IP. With reuseKnownDhcpIps (a plain refresh), when
+// previousNics has an IP for every DHCP NIC, only a short confirmation check is done instead of
+// the full wait, and a NIC keeps its previously known IP when guest tools doesn't report anything.
+func setDhcpNicIps(vmName string, nets []map[string]interface{}, previousNics []interface{}, reuseKnownDhcpIps bool,
+	dhcpNicIndexes []int, maxWaitSeconds int, waitForIps dhcpIpWaiter) (bool, error) {
+	knownIps := make(map[int]string)
+	if reuseKnownDhcpIps {
+		knownIps = previousDhcpNicIps(previousNics, nets, dhcpNicIndexes)
+	}
+	log.Printf("[DEBUG] [VM read] [DHCP IP Lookup] '%s' previously known IPs for NICs %v: %v",
+		vmName, dhcpNicIndexes, knownIps)
+	waitSeconds := maxWaitSeconds
+	if allDhcpNicIpsKnown(dhcpNicIndexes, knownIps) && dhcpRefreshQuickCheckSeconds < waitSeconds {
+		waitSeconds = dhcpRefreshQuickCheckSeconds
+	}
+
+	log.Printf("[DEBUG] [VM read] [DHCP IP Lookup] '%s' waiting for DHCP IPs up to '%d' seconds on NICs %v",
+		vmName, waitSeconds, dhcpNicIndexes)
+
+	start := time.Now()
+	nicIps, timeout, err := waitForIps(dhcpNicIndexes, waitSeconds)
+	if err != nil {
+		return false, err
+	}
+	if len(nicIps) != len(dhcpNicIndexes) {
+		return false, fmt.Errorf("got %d IPs for %d NICs", len(nicIps), len(dhcpNicIndexes))
+	}
+
+	log.Printf("[DEBUG] [VM read] [DHCP IP Lookup] VM '%s' waiting for DHCP IPs took '%s' (of '%ds')",
+		vmName, time.Since(start), waitSeconds)
+
+	for sliceIndex, nicIndex := range dhcpNicIndexes {
+		if nicIndex < 0 || nicIndex >= len(nets) {
+			return false, fmt.Errorf("NIC index %d is out of range for %d NICs", nicIndex, len(nets))
+		}
+		ip := nicIps[sliceIndex]
+		if ip == "" {
+			ip = knownIps[nicIndex]
+		}
+		log.Printf("[DEBUG] [VM read] [DHCP IP Lookup] VM '%s' NIC %d reported IP %s",
+			vmName, nicIndex, ip)
+		nets[nicIndex]["ip"] = ip
+	}
+
+	return timeout && waitSeconds == maxWaitSeconds, nil
+}
+
 // getVmByName returns a VM by the given name if found unequivocally
 // If there are more than one instance by the wanted name, it also returns a list of
 // matching VMs with sample information (ID, guest OS, network name, IP address)
@@ -1183,8 +1293,11 @@ func handleExposeHardwareVirtualization(d *schema.ResourceData, newVm *govcd.VM)
 	return nil
 }
 
-// readNetworks returns network configuration for saving into statefile
-func readNetworks(d *schema.ResourceData, vm govcd.VM, vapp govcd.VApp, vdc *govcd.Vdc) ([]map[string]interface{}, error) {
+// readNetworks returns the "network" list of a VM. When reuseKnownDhcpIps is set, DHCP NICs that already
+// have an IP in the prior state only get a short wait for guest tools to report it, and keep that IP when
+// nothing is reported. It must only be set for a plain refresh: after a Create or Update the full
+// "network_dhcp_wait_seconds" wait is needed to pick up a new address.
+func readNetworks(d *schema.ResourceData, vm govcd.VM, vapp govcd.VApp, vdc *govcd.Vdc, reuseKnownDhcpIps bool) ([]map[string]interface{}, error) {
 	// Determine type for all networks in vApp
 	vAppNetworkConfig, err := vapp.GetNetworkConfig()
 	if err != nil {
@@ -1259,34 +1372,30 @@ func readNetworks(d *schema.ResourceData, vm govcd.VM, vapp govcd.VApp, vdc *gov
 		}
 
 		if len(dhcpNicIndexes) > 0 { // at least one NIC uses DHCP for IP allocation mode
-			log.Printf("[DEBUG] [VM read] [DHCP IP Lookup] '%s' waiting for DHCP IPs up to '%d' seconds on NICs %v",
-				vm.VM.Name, maxDhcpWaitSeconds, dhcpNicIndexes)
-
-			start := time.Now()
+			var previousNics []interface{}
+			if reuseKnownDhcpIps {
+				previousNics, _ = d.Get("network").([]interface{})
+			}
 
 			// Only use DHCP lease check if it is NSX-V as NSX-T Edge Gateway does not expose it and errors on such query
 			useNsxvDhcpLeaseCheck := vdc.IsNsxv()
-			nicIps, timeout, err := vm.WaitForDhcpIpByNicIndexes(dhcpNicIndexes, maxDhcpWaitSecondsInt, useNsxvDhcpLeaseCheck)
+			waitForIps := func(nicIndexes []int, maxWaitSeconds int) ([]string, bool, error) {
+				return vm.WaitForDhcpIpByNicIndexes(nicIndexes, maxWaitSeconds, useNsxvDhcpLeaseCheck)
+			}
+
+			fullWaitTimedOut, err := setDhcpNicIps(vm.VM.Name, nets, previousNics, reuseKnownDhcpIps, dhcpNicIndexes,
+				maxDhcpWaitSecondsInt, waitForIps)
 			if err != nil {
 				return nil, fmt.Errorf("unable to to look up DHCP IPs for VM NICs '%v': %s", dhcpNicIndexes, err)
 			}
 
-			if timeout {
+			if fullWaitTimedOut {
 				log.Printf("[DEBUG] [VM read] [DHCP IP Lookup] VM %s timed out waiting %d seconds "+
 					"to report DHCP IPs. You may want to increase 'network_dhcp_wait_seconds' or ensure "+
 					"your DHCP settings are correct.\n", vm.VM.Name, maxDhcpWaitSeconds)
 				logForScreen("vcd_vapp_vm", fmt.Sprintf("WARNING: VM %s timed out waiting %d seconds "+
 					"to report DHCP IPs. You may want to increase 'network_dhcp_wait_seconds' or ensure "+
 					"your DHCP settings are correct.", vm.VM.Name, maxDhcpWaitSeconds))
-			}
-
-			log.Printf("[DEBUG] [VM read] [DHCP IP Lookup] VM '%s' waiting for DHCP IPs took '%s' (of '%ds')",
-				vm.VM.Name, time.Since(start), maxDhcpWaitSeconds)
-
-			for sliceIndex, nicIndex := range dhcpNicIndexes {
-				log.Printf("[DEBUG] [VM read] [DHCP IP Lookup] VM '%s' NIC %d reported IP %s",
-					vm.VM.Name, nicIndex, nicIps[sliceIndex])
-				nets[nicIndex]["ip"] = nicIps[sliceIndex]
 			}
 		}
 	}

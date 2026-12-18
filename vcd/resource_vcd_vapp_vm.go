@@ -1769,7 +1769,7 @@ func genericResourceVcdVmUpdate(d *schema.ResourceData, meta interface{}, vmType
 	// update so that its value can be written into statefile and be accessible in read function
 	if onlyHasChange("network_dhcp_wait_seconds", vmSchemaFunc(vmType), d) {
 		log.Printf("[DEBUG] [VM update] exiting early because only 'network_dhcp_wait_seconds' has change")
-		return genericVcdVmRead(d, meta, "resource")
+		return genericVcdVmRead(d, meta, "update")
 	}
 
 	err := resourceVmHotUpdate(d, meta, vmType)
@@ -2238,9 +2238,9 @@ func resourceVcdVAppVmUpdateExecute(d *schema.ResourceData, meta interface{}, ex
 
 	log.Printf("[DEBUG] [VM update] finished")
 	if len(diags) != 0 {
-		return append(diags, genericVcdVmRead(d, meta, "resource")...)
+		return append(diags, genericVcdVmRead(d, meta, "update")...)
 	}
-	return genericVcdVmRead(d, meta, "resource")
+	return genericVcdVmRead(d, meta, "update")
 }
 
 func resourceVcdVAppVmRead(_ context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
@@ -2331,7 +2331,7 @@ func genericVcdVmRead(d *schema.ResourceData, meta interface{}, origin string) d
 	d.SetId(vm.VM.ID)
 	dSet(d, "vm_type", computedVmType)
 
-	networks, err := readNetworks(d, *vm, *vapp, vdc)
+	networks, err := readNetworks(d, *vm, *vapp, vdc, origin == "resource")
 	if err != nil {
 		return diag.Errorf("[VM read] failed reading network details: %s", err)
 	}
