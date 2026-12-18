@@ -1,10 +1,12 @@
 package vcd
 
 import (
+	"context"
 	"fmt"
 	"log"
 	"strings"
 
+	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/vmware/go-vcloud-director/v2/govcd"
 	"github.com/vmware/go-vcloud-director/v2/types/v56"
@@ -12,12 +14,12 @@ import (
 
 func resourceVcdIpSet() *schema.Resource {
 	return &schema.Resource{
-		Create: resourceVcdIpSetCreate,
-		Read:   resourceVcdIpSetRead,
-		Update: resourceVcdIpSetUpdate,
-		Delete: resourceVcdIpSetDelete,
+		CreateContext: resourceVcdIpSetCreate,
+		ReadContext:   resourceVcdIpSetRead,
+		UpdateContext: resourceVcdIpSetUpdate,
+		DeleteContext: resourceVcdIpSetDelete,
 		Importer: &schema.ResourceImporter{
-			State: resourceVcdIpSetImport,
+			StateContext: resourceVcdIpSetImport,
 		},
 
 		Schema: map[string]*schema.Schema{
@@ -63,62 +65,62 @@ func resourceVcdIpSet() *schema.Resource {
 }
 
 // resourceVcdIpSetCreate creates an IP set based on schema data
-func resourceVcdIpSetCreate(d *schema.ResourceData, meta interface{}) error {
+func resourceVcdIpSetCreate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
 	log.Printf("[DEBUG] Creating IP set with name %s", d.Get("name"))
 	vcdClient := meta.(*VCDClient)
 
 	_, vdc, err := vcdClient.GetOrgAndVdcFromResource(d)
 	if err != nil {
-		return fmt.Errorf(errorRetrievingOrgAndVdc, err)
+		return diag.Errorf(errorRetrievingOrgAndVdc, err)
 	}
 
 	ipSet, err := getIpSet(d, vdc)
 	if err != nil {
-		return fmt.Errorf("unable to make IP set query: %s", err)
+		return diag.Errorf("unable to make IP set query: %s", err)
 	}
 
 	createdIpSet, err := vdc.CreateNsxvIpSet(ipSet)
 	if err != nil {
-		return fmt.Errorf("error creating new IP set: %s", err)
+		return diag.Errorf("error creating new IP set: %s", err)
 	}
 
 	log.Printf("[DEBUG] IP set with name %s created. Id: %s", createdIpSet.Name, createdIpSet.ID)
 	d.SetId(createdIpSet.ID)
-	return resourceVcdIpSetRead(d, meta)
+	return resourceVcdIpSetRead(ctx, d, meta)
 }
 
 // resourceVcdIpSetUpdate updates an IP set based on schema data
-func resourceVcdIpSetUpdate(d *schema.ResourceData, meta interface{}) error {
+func resourceVcdIpSetUpdate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
 	log.Printf("[DEBUG] Updating IP set with ID %s", d.Id())
 
 	vcdClient := meta.(*VCDClient)
 
 	_, vdc, err := vcdClient.GetOrgAndVdcFromResource(d)
 	if err != nil {
-		return fmt.Errorf(errorRetrievingOrgAndVdc, err)
+		return diag.Errorf(errorRetrievingOrgAndVdc, err)
 	}
 
 	ipSet, err := getIpSet(d, vdc)
 	if err != nil {
-		return fmt.Errorf("unable to make IP set query: %s", err)
+		return diag.Errorf("unable to make IP set query: %s", err)
 	}
 	ipSet.ID = d.Id() // ID is needed to update IP set
 
 	_, err = vdc.UpdateNsxvIpSet(ipSet)
 	if err != nil {
-		return fmt.Errorf("error updating IP set with ID %s: %s", d.Id(), err)
+		return diag.Errorf("error updating IP set with ID %s: %s", d.Id(), err)
 	}
 
 	log.Printf("[DEBUG] Updated IP set with ID %s", d.Id())
-	return resourceVcdIpSetRead(d, meta)
+	return resourceVcdIpSetRead(ctx, d, meta)
 }
 
-func datasourceVcdIpSetRead(d *schema.ResourceData, meta interface{}) error {
-	return genericVcdIpSetRead(d, meta, "datasource")
+func datasourceVcdIpSetRead(_ context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+	return diag.FromErr(genericVcdIpSetRead(d, meta, "datasource"))
 }
 
-func resourceVcdIpSetRead(d *schema.ResourceData, meta interface{}) error {
-	return genericVcdIpSetRead(d, meta, "resource")
+func resourceVcdIpSetRead(_ context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+	return diag.FromErr(genericVcdIpSetRead(d, meta, "resource"))
 }
 
 // genericVcdIpSetRead reads all data and persists it on statefile.
@@ -166,18 +168,18 @@ func genericVcdIpSetRead(d *schema.ResourceData, meta interface{}, origin string
 }
 
 // resourceVcdIpSetDelete delete IP set based on its ID
-func resourceVcdIpSetDelete(d *schema.ResourceData, meta interface{}) error {
+func resourceVcdIpSetDelete(_ context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
 	log.Printf("[DEBUG] Deleting IP set with ID %s", d.Id())
 	vcdClient := meta.(*VCDClient)
 
 	_, vdc, err := vcdClient.GetOrgAndVdcFromResource(d)
 	if err != nil {
-		return fmt.Errorf(errorRetrievingOrgAndVdc, err)
+		return diag.Errorf(errorRetrievingOrgAndVdc, err)
 	}
 
 	err = vdc.DeleteNsxvIpSetById(d.Id())
 	if err != nil {
-		return fmt.Errorf("error deleting IP set with id %s: %s", d.Id(), err)
+		return diag.Errorf("error deleting IP set with id %s: %s", d.Id(), err)
 	}
 
 	log.Printf("[DEBUG] Deleted IP set with ID %s", d.Id())
@@ -186,7 +188,7 @@ func resourceVcdIpSetDelete(d *schema.ResourceData, meta interface{}) error {
 }
 
 // resourceVcdIpSetImport
-func resourceVcdIpSetImport(d *schema.ResourceData, meta interface{}) ([]*schema.ResourceData, error) {
+func resourceVcdIpSetImport(_ context.Context, d *schema.ResourceData, meta interface{}) ([]*schema.ResourceData, error) {
 
 	resourceURI := strings.Split(d.Id(), ImportSeparator)
 	if len(resourceURI) != 3 {

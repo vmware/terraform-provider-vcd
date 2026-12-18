@@ -2,6 +2,7 @@ package vcd
 
 import (
 	"bytes"
+	"context"
 	"fmt"
 	"log"
 	"slices"
@@ -10,6 +11,7 @@ import (
 
 	"text/tabwriter"
 
+	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 	"github.com/vmware/go-vcloud-director/v2/govcd"
@@ -19,12 +21,12 @@ import (
 
 func resourceVcdNsxvFirewallRule() *schema.Resource {
 	return &schema.Resource{
-		Create: resourceVcdNsxvFirewallRuleCreate,
-		Read:   resourceVcdNsxvFirewallRuleRead,
-		Update: resourceVcdNsxvFirewallRuleUpdate,
-		Delete: resourceVcdNsxvFirewallRuleDelete,
+		CreateContext: resourceVcdNsxvFirewallRuleCreate,
+		ReadContext:   resourceVcdNsxvFirewallRuleRead,
+		UpdateContext: resourceVcdNsxvFirewallRuleUpdate,
+		DeleteContext: resourceVcdNsxvFirewallRuleDelete,
 		Importer: &schema.ResourceImporter{
-			State: resourceVcdNsxvFirewallRuleImport,
+			StateContext: resourceVcdNsxvFirewallRuleImport,
 		},
 
 		Schema: map[string]*schema.Schema{
@@ -254,76 +256,76 @@ func resourceVcdNsxvFirewallRule() *schema.Resource {
 	}
 }
 
-func resourceVcdNsxvFirewallRuleCreate(d *schema.ResourceData, meta interface{}) error {
+func resourceVcdNsxvFirewallRuleCreate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
 	vcdClient := meta.(*VCDClient)
 	vcdClient.lockParentEdgeGtw(d)
 	defer vcdClient.unLockParentEdgeGtw(d)
 
 	edgeGateway, err := vcdClient.GetEdgeGatewayFromResource(d, "edge_gateway")
 	if err != nil {
-		return fmt.Errorf(errorUnableToFindEdgeGateway, err)
+		return diag.Errorf(errorUnableToFindEdgeGateway, err)
 	}
 
 	_, vdc, err := vcdClient.GetOrgAndVdcFromResource(d)
 	if err != nil {
-		return fmt.Errorf(errorRetrievingOrgAndVdc, err)
+		return diag.Errorf(errorRetrievingOrgAndVdc, err)
 	}
 
 	firewallRule, err := getFirewallRule(d, edgeGateway, vdc, false)
 	if err != nil {
-		return fmt.Errorf("unable to make firewall rule query: %s", err)
+		return diag.Errorf("unable to make firewall rule query: %s", err)
 	}
 
 	createdFirewallRule, err := edgeGateway.CreateNsxvFirewallRule(firewallRule, d.Get("above_rule_id").(string))
 	if err != nil {
-		return fmt.Errorf("error creating new firewall rule: %s", err)
+		return diag.Errorf("error creating new firewall rule: %s", err)
 	}
 
 	d.SetId(createdFirewallRule.ID)
-	return resourceVcdNsxvFirewallRuleRead(d, meta)
+	return resourceVcdNsxvFirewallRuleRead(ctx, d, meta)
 }
 
-func resourceVcdNsxvFirewallRuleUpdate(d *schema.ResourceData, meta interface{}) error {
+func resourceVcdNsxvFirewallRuleUpdate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
 	vcdClient := meta.(*VCDClient)
 	vcdClient.lockParentEdgeGtw(d)
 	defer vcdClient.unLockParentEdgeGtw(d)
 
 	edgeGateway, err := vcdClient.GetEdgeGatewayFromResource(d, "edge_gateway")
 	if err != nil {
-		return fmt.Errorf(errorUnableToFindEdgeGateway, err)
+		return diag.Errorf(errorUnableToFindEdgeGateway, err)
 	}
 
 	_, vdc, err := vcdClient.GetOrgAndVdcFromResource(d)
 	if err != nil {
-		return fmt.Errorf(errorRetrievingOrgAndVdc, err)
+		return diag.Errorf(errorRetrievingOrgAndVdc, err)
 	}
 
 	updateFirewallRule, err := getFirewallRule(d, edgeGateway, vdc, false)
 	updateFirewallRule.ID = d.Id() // We already know an ID for update and it allows to change name
 
 	if err != nil {
-		return fmt.Errorf("could not create firewall rule type for update: %s", err)
+		return diag.Errorf("could not create firewall rule type for update: %s", err)
 	}
 
 	_, err = edgeGateway.UpdateNsxvFirewallRule(updateFirewallRule)
 	if err != nil {
-		return fmt.Errorf("unable to update firewall rule with ID %s: %s", d.Id(), err)
+		return diag.Errorf("unable to update firewall rule with ID %s: %s", d.Id(), err)
 	}
 
-	return resourceVcdNsxvFirewallRuleRead(d, meta)
+	return resourceVcdNsxvFirewallRuleRead(ctx, d, meta)
 }
 
-func resourceVcdNsxvFirewallRuleRead(d *schema.ResourceData, meta interface{}) error {
+func resourceVcdNsxvFirewallRuleRead(_ context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
 	vcdClient := meta.(*VCDClient)
 
 	edgeGateway, err := vcdClient.GetEdgeGatewayFromResource(d, "edge_gateway")
 	if err != nil {
-		return fmt.Errorf(errorUnableToFindEdgeGateway, err)
+		return diag.Errorf(errorUnableToFindEdgeGateway, err)
 	}
 
 	_, vdc, err := vcdClient.GetOrgAndVdcFromResource(d)
 	if err != nil {
-		return fmt.Errorf(errorRetrievingOrgAndVdc, err)
+		return diag.Errorf(errorRetrievingOrgAndVdc, err)
 	}
 
 	// Detect if this is data source or resource field and pick correct ID field
@@ -340,12 +342,12 @@ func resourceVcdNsxvFirewallRuleRead(d *schema.ResourceData, meta interface{}) e
 	readFirewallRule, err := edgeGateway.GetNsxvFirewallRuleById(id)
 	if err != nil {
 		d.SetId("")
-		return fmt.Errorf("unable to find firewall rule with ID %s: %s", d.Id(), err)
+		return diag.Errorf("unable to find firewall rule with ID %s: %s", d.Id(), err)
 	}
 
 	err = setFirewallRuleData(d, readFirewallRule, edgeGateway, vdc)
 	if err != nil {
-		return err
+		return diag.FromErr(err)
 	}
 
 	if isDatasource {
@@ -355,19 +357,19 @@ func resourceVcdNsxvFirewallRuleRead(d *schema.ResourceData, meta interface{}) e
 	return nil
 }
 
-func resourceVcdNsxvFirewallRuleDelete(d *schema.ResourceData, meta interface{}) error {
+func resourceVcdNsxvFirewallRuleDelete(_ context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
 	vcdClient := meta.(*VCDClient)
 	vcdClient.lockParentEdgeGtw(d)
 	defer vcdClient.unLockParentEdgeGtw(d)
 
 	edgeGateway, err := vcdClient.GetEdgeGatewayFromResource(d, "edge_gateway")
 	if err != nil {
-		return fmt.Errorf(errorUnableToFindEdgeGateway, err)
+		return diag.Errorf(errorUnableToFindEdgeGateway, err)
 	}
 
 	err = edgeGateway.DeleteNsxvFirewallRuleById(d.Id())
 	if err != nil {
-		return fmt.Errorf("error deleting firewall rule with id %s: %s", d.Id(), err)
+		return diag.Errorf("error deleting firewall rule with id %s: %s", d.Id(), err)
 	}
 
 	d.SetId("")
@@ -392,7 +394,7 @@ func resourceVcdNsxvFirewallRuleDelete(d *schema.ResourceData, meta interface{})
 // Example import path (_the_id_string_): org.vdc.edge-gw.132730
 // Example import by UI ID path (_the_id_string_): org.vdc.edge-gw.ui-no.2
 // Example list path (_the_id_string_): list@org.vdc.edge-gw
-func resourceVcdNsxvFirewallRuleImport(d *schema.ResourceData, meta interface{}) ([]*schema.ResourceData, error) {
+func resourceVcdNsxvFirewallRuleImport(_ context.Context, d *schema.ResourceData, meta interface{}) ([]*schema.ResourceData, error) {
 	var commandOrgName, orgName, vdcName, edgeName, firewallRuleId, uiId string
 	var listRules bool
 
