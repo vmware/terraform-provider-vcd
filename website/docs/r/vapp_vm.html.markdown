@@ -543,6 +543,7 @@ example for usage details.
 * `cpu_hot_add_enabled` - (Optional; *v3.0+*) True if the virtual machine supports addition of virtual CPUs while powered on. Default is `false`.
 * `memory_hot_add_enabled` - (Optional; *v3.0+*) True if the virtual machine supports addition of memory while powered on. Default is `false`.
 * `prevent_update_power_off` - (Optional; *v3.0+*) True if the update of resource should fail when virtual machine power off needed. Default is `false`.
+* `power_cycle_on_placement_policy_change` - (Optional; *v3.16+*) When `true`, a change of `placement_policy_id` powers off the VM before the change is applied, for example to move between hosts with a different CPU vendor. Afterwards the VM is powered on again according to `power_on`. Cannot be combined with `prevent_update_power_off = true` when such a change is made. Default is `false`.
 * `sizing_policy_id` (Optional; *v3.0+*, *vCD 10.0+*) VM sizing policy ID. To be used, it needs to be assigned to [Org VDC](/providers/schubergphilis/vcd/latest/docs/resources/org_vdc)
   using `vcd_org_vdc.vm_sizing_policy_ids` (and `vcd_org_vdc.default_compute_policy_id` to make it default).
   In this case, if the sizing policy is not set, it will pick the VDC default on creation. It must be set explicitly
