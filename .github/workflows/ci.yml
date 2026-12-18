@@ -1,41 +1,19 @@
 ---
 name: CI
 
+# Formatting, vet and tests run in check-code.yml. This workflow checks that the release
+# configuration still builds for all platforms, without signing or publishing anything.
+
 on:
-  pull_request_target:
+  pull_request:
     branches:
       - 'main'
       - 'release/**'
 
+permissions:
+  contents: read
+
 jobs:
-  fmt:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v5
-
-      - name: Setup Go env
-        uses: actions/setup-go@v6
-        with:
-          go-version-file: "go.mod"
-
-      - name: Run fmtcheck
-        run: make fmtcheck
-
-  test:
-    runs-on: ubuntu-latest
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v5
-
-      - name: Setup Go env
-        uses: actions/setup-go@v6
-        with:
-          go-version-file: "go.mod"
-
-      - name: Run tests
-        run: make test
-
   goreleaser:
     runs-on: ubuntu-latest
     steps:
@@ -43,25 +21,21 @@ jobs:
         uses: actions/checkout@v5
         with:
           fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set BUILDVERSION env var
+        id: buildversion
+        run: echo "BUILDVERSION=$(git describe --tags --always)" >> $GITHUB_ENV
 
       - name: Setup Go env
         uses: actions/setup-go@v6
         with:
           go-version-file: "go.mod"
 
-      - name: Import GPG key
-        id: import_gpg
-        uses: crazy-max/ghaction-import-gpg@v7
-        with:
-          gpg_private_key: ${{ secrets.GPG_PRIVATE_KEY }}
-          passphrase: ${{ secrets.PASSPHRASE }}
-
       - name: Run GoReleaser
         uses: goreleaser/goreleaser-action@v7
         with:
           version: "~> v2"
-          args: release --clean --skip=publish
+          args: release --clean --snapshot --skip=sign
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          GPG_FINGERPRINT: ${{ steps.import_gpg.outputs.fingerprint }}
-
+          BUILDVERSION: ${{ env.BUILDVERSION }}
