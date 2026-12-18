@@ -42,7 +42,7 @@ and toggle between modes.
 
 ```
 $ cd ~/mydir
-$ git clone https://github.com/vmware/terraform-provider-vcd.git
+$ git clone https://github.com/schubergphilis/terraform-provider-vcd.git
 $ cd terraform-provider-vcd/
 $ make build
 ```
@@ -59,7 +59,7 @@ directive which can allow you to redirect import path to your own version of `go
 `go.mod` can be altered:
  * You can replace your import with a forked branch like this:
  ```go
-    module github.com/vmware/terraform-provider-vcd/v2
+    module github.com/schubergphilis/terraform-provider-vcd/v3
     require (
     	...
     	github.com/vmware/go-vcloud-director/v2 v2.1.0-alpha.2
@@ -68,7 +68,7 @@ directive which can allow you to redirect import path to your own version of `go
  ```
  * You can also replace pointer to a branch with relative directory
  ```go
-     module github.com/vmware/terraform-provider-vcd/v2
+     module github.com/schubergphilis/terraform-provider-vcd/v3
      require (
      	...
      	github.com/vmware/go-vcloud-director/v2 v2.1.0-alpha.2

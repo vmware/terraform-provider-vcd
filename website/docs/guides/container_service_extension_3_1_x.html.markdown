@@ -687,4 +687,4 @@ option in the "More" option in the top bar.
 
 ## Examples
 
-There are available examples in the [GitHub repository](https://github.com/vmware/terraform-provider-vcd/tree/main/examples/container-service-extension-3.1.x).
+There are available examples in the [GitHub repository](https://github.com/schubergphilis/terraform-provider-vcd/tree/release/v3.x/examples/container-service-extension-3.1.x).

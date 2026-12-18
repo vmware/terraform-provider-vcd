@@ -147,7 +147,7 @@ vet:
 
 # formats all .go files
 fmt:
-	gofmt -s -w $(GOFMT_FILES)
+	"$$(go env GOROOT)/bin/gofmt" -s -w $(GOFMT_FILES)
 
 # runs a Go format check
 fmtcheck:

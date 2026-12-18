@@ -3,10 +3,12 @@ package vcd
 import (
 	"context"
 	"fmt"
+	"log"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/vmware/go-vcloud-director/v2/govcd"
 	"github.com/vmware/go-vcloud-director/v2/types/v56"
 )
 
@@ -125,7 +127,7 @@ func resourceVcdLbServiceMonitorCreate(ctx context.Context, d *schema.ResourceDa
 	}
 
 	d.SetId(createdMonitor.ID)
-	return resourceVcdLbServiceMonitorRead(ctx, d, meta)
+	return readAfterWrite(ctx, d, meta, resourceVcdLbServiceMonitorRead, "load balancer service monitor")
 }
 
 func resourceVcdLbServiceMonitorRead(_ context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
@@ -137,8 +139,12 @@ func resourceVcdLbServiceMonitorRead(_ context.Context, d *schema.ResourceData, 
 	}
 
 	readLBMonitor, err := edgeGateway.GetLbServiceMonitorById(d.Id())
-	if err != nil {
+	if govcd.ContainsNotFound(err) {
+		log.Printf("[INFO] unable to find load balancer service monitor with ID %s: %s. Removing from state", d.Id(), err)
 		d.SetId("")
+		return nil
+	}
+	if err != nil {
 		return diag.Errorf("unable to find load balancer service monitor with ID %s: %s", d.Id(), err)
 	}
 
@@ -156,11 +162,10 @@ func resourceVcdLbServiceMonitorUpdate(_ context.Context, d *schema.ResourceData
 	}
 
 	updateLBMonitorConfig, err := getLBMonitorType(d)
-	updateLBMonitorConfig.ID = d.Id() // We already know an ID for update and it allows to change name
-
 	if err != nil {
 		return diag.Errorf("could not create service monitor type for update: %s", err)
 	}
+	updateLBMonitorConfig.ID = d.Id() // We already know an ID for update and it allows to change name
 
 	updatedLBMonitor, err := edgeGateway.UpdateLbServiceMonitor(updateLBMonitorConfig)
 	if err != nil {

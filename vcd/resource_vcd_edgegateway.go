@@ -1,11 +1,12 @@
 package vcd
 
-//lint:file-ignore SA1019 ignore deprecated functions
 import (
+	"context"
 	"fmt"
 	"log"
 	"strings"
 
+	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 	"github.com/vmware/go-vcloud-director/v2/govcd"
@@ -107,12 +108,12 @@ var externalNetworkResource = &schema.Resource{
 func resourceVcdEdgeGateway() *schema.Resource {
 
 	return &schema.Resource{
-		Create: resourceVcdEdgeGatewayCreate,
-		Read:   resourceVcdEdgeGatewayRead,
-		Update: resourceVcdEdgeGatewayUpdate,
-		Delete: resourceVcdEdgeGatewayDelete,
+		CreateContext: resourceVcdEdgeGatewayCreate,
+		ReadContext:   resourceVcdEdgeGatewayRead,
+		UpdateContext: resourceVcdEdgeGatewayUpdate,
+		DeleteContext: resourceVcdEdgeGatewayDelete,
 		Importer: &schema.ResourceImporter{
-			State: resourceVcdEdgeGatewayImport,
+			StateContext: resourceVcdEdgeGatewayImport,
 		},
 
 		Schema: map[string]*schema.Schema{
@@ -243,7 +244,7 @@ func resourceVcdEdgeGateway() *schema.Resource {
 }
 
 // Creates a new edge gateway from a resource definition
-func resourceVcdEdgeGatewayCreate(d *schema.ResourceData, meta interface{}) error {
+func resourceVcdEdgeGatewayCreate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
 	log.Printf("[TRACE] edge gateway creation initiated")
 
 	vcdClient := meta.(*VCDClient)
@@ -260,22 +261,22 @@ func resourceVcdEdgeGatewayCreate(d *schema.ResourceData, meta interface{}) erro
 		missing = append(missing, "vdc")
 	}
 	if len(missing) > 0 {
-		return fmt.Errorf("missing properties. %v should be given either in the resource or at provider level", missing)
+		return diag.Errorf("missing properties. %v should be given either in the resource or at provider level", missing)
 	}
 
 	org, vdc, err := vcdClient.GetOrgAndVdc(orgName, vdcName)
 	if err != nil {
-		return err
+		return diag.FromErr(err)
 	}
 	if org == nil {
-		return fmt.Errorf("no valid Organization named '%s' was found", orgName)
+		return diag.Errorf("no valid Organization named '%s' was found", orgName)
 	}
 	if vdc == nil || vdc.Vdc.HREF == "" || vdc.Vdc.ID == "" || vdc.Vdc.Name == "" {
-		return fmt.Errorf("no valid VDC named '%s' was found", vdcName)
+		return diag.Errorf("no valid VDC named '%s' was found", vdcName)
 	}
 
 	if vdc.IsNsxt() {
-		return fmt.Errorf("please use 'vcd_nsxt_edgegateway' for NSX-T backed VDC")
+		return diag.Errorf("please use 'vcd_nsxt_edgegateway' for NSX-T backed VDC")
 	}
 
 	var gwInterfaces []*types.GatewayInterface
@@ -284,7 +285,7 @@ func resourceVcdEdgeGatewayCreate(d *schema.ResourceData, meta interface{}) erro
 	// Get gateway interfaces from complex structure
 	gwInterfaces, err = getGatewayInterfacesType(vcdClient, d.Get("external_network").(*schema.Set))
 	if err != nil {
-		return fmt.Errorf("could not process 'external_network' block(s): %s", err)
+		return diag.Errorf("could not process 'external_network' block(s): %s", err)
 	}
 
 	egwName := d.Get("name").(string)
@@ -304,6 +305,7 @@ func resourceVcdEdgeGatewayCreate(d *schema.ResourceData, meta interface{}) erro
 		},
 	}
 
+	//lint:ignore SA1019 GetOkExists is needed to tell an explicit false from an unset fips_mode_enabled
 	if fipsModeEnabled, ok := d.GetOkExists("fips_mode_enabled"); ok {
 		fipsModeEnabledBool := fipsModeEnabled.(bool)
 		log.Printf("[TRACE] edge gateway creation. FIPS mode was set with value %t", fipsModeEnabledBool)
@@ -313,21 +315,21 @@ func resourceVcdEdgeGatewayCreate(d *schema.ResourceData, meta interface{}) erro
 	edge, err := govcd.CreateAndConfigureEdgeGateway(vcdClient.VCDClient, orgName, vdcName, egwName, egwConfiguration)
 	if err != nil {
 		log.Printf("[DEBUG] Error creating edge gateway: %s", err)
-		return fmt.Errorf("error creating edge gateway: %s", err)
+		return diag.Errorf("error creating edge gateway: %s", err)
 	}
 	// Edge gateway creation succeeded therefore we save related fields now to preserve Id.
 	// Edge gateway is already created even if further process fails
 	log.Printf("[TRACE] flushing edge gateway creation fields")
 	err = setEdgeGatewayValues(vcdClient, d, edge, "resource")
 	if err != nil {
-		return err
+		return diag.FromErr(err)
 	}
 
 	log.Printf("[TRACE] edge gateway load balancer configuration started")
 
 	err = updateLoadBalancer(d, edge)
 	if err != nil {
-		return fmt.Errorf("unable to update general load balancer settings: %s", err)
+		return diag.Errorf("unable to update general load balancer settings: %s", err)
 	}
 
 	log.Printf("[TRACE] edge gateway load balancer configured")
@@ -336,7 +338,7 @@ func resourceVcdEdgeGatewayCreate(d *schema.ResourceData, meta interface{}) erro
 
 	err = updateFirewall(d, edge)
 	if err != nil {
-		return fmt.Errorf("unable to update firewall settings: %s", err)
+		return diag.Errorf("unable to update firewall settings: %s", err)
 	}
 
 	log.Printf("[TRACE] edge gateway firewall configured")
@@ -344,19 +346,19 @@ func resourceVcdEdgeGatewayCreate(d *schema.ResourceData, meta interface{}) erro
 	// update load balancer and firewall configuration in statefile
 	err = setEdgeGatewayComponentValues(d, edge)
 	if err != nil {
-		return err
+		return diag.FromErr(err)
 	}
 
 	// TODO double validate if we need to use partial state here
 	// https://www.terraform.io/docs/extend/writing-custom-providers.html#error-handling-amp-partial-state
 	d.SetId(edge.EdgeGateway.ID)
 	log.Printf("[TRACE] edge gateway created: %#v", edge.EdgeGateway.Name)
-	return resourceVcdEdgeGatewayRead(d, meta)
+	return resourceVcdEdgeGatewayRead(ctx, d, meta)
 }
 
 // Fetches information about an existing edge gateway for a data definition
-func resourceVcdEdgeGatewayRead(d *schema.ResourceData, meta interface{}) error {
-	return genericVcdEdgeGatewayRead(d, meta, "resource")
+func resourceVcdEdgeGatewayRead(_ context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+	return diag.FromErr(genericVcdEdgeGatewayRead(d, meta, "resource"))
 }
 
 func genericVcdEdgeGatewayRead(d *schema.ResourceData, meta interface{}, origin string) error {
@@ -403,7 +405,7 @@ func genericVcdEdgeGatewayRead(d *schema.ResourceData, meta interface{}, origin 
 		edgeGateway, err = vdc.GetEdgeGatewayByNameOrId(identifier, false)
 	}
 	if err != nil {
-		if origin == "resource" {
+		if origin == "resource" && govcd.ContainsNotFound(err) {
 			log.Printf("[edgegateway read] edge gateway %s not found. Removing from state file: %s", identifier, err)
 			d.SetId("")
 			return nil
@@ -430,21 +432,21 @@ func genericVcdEdgeGatewayRead(d *schema.ResourceData, meta interface{}, origin 
 }
 
 // resourceVcdEdgeGatewayUpdate updates general load balancer settings only at the moment
-func resourceVcdEdgeGatewayUpdate(d *schema.ResourceData, meta interface{}) error {
+func resourceVcdEdgeGatewayUpdate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
 	vcdClient := meta.(*VCDClient)
 	vcdClient.lockEdgeGateway(d)
 	defer vcdClient.unlockEdgeGateway(d)
 
 	edgeGateway, err := vcdClient.GetEdgeGatewayFromResource(d, "name")
 	if err != nil {
-		return nil
+		return diag.Errorf(errorUnableToFindEdgeGateway, err)
 	}
 
 	if d.HasChange("lb_enabled") || d.HasChange("lb_acceleration_enabled") ||
 		d.HasChange("lb_logging_enabled") || d.HasChange("lb_loglevel") {
 		err := updateLoadBalancer(d, *edgeGateway)
 		if err != nil {
-			return err
+			return diag.FromErr(err)
 		}
 	}
 
@@ -452,15 +454,15 @@ func resourceVcdEdgeGatewayUpdate(d *schema.ResourceData, meta interface{}) erro
 		d.HasChange("fw_default_rule_action") {
 		err := updateFirewall(d, *edgeGateway)
 		if err != nil {
-			return err
+			return diag.FromErr(err)
 		}
 	}
 
-	return resourceVcdEdgeGatewayRead(d, meta)
+	return resourceVcdEdgeGatewayRead(ctx, d, meta)
 }
 
 // Deletes a edge gateway, optionally removing all objects in it as well
-func resourceVcdEdgeGatewayDelete(d *schema.ResourceData, meta interface{}) error {
+func resourceVcdEdgeGatewayDelete(_ context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
 	log.Printf("[TRACE] edge gateway delete started")
 
 	vcdClient := meta.(*VCDClient)
@@ -470,13 +472,13 @@ func resourceVcdEdgeGatewayDelete(d *schema.ResourceData, meta interface{}) erro
 
 	edgeGateway, err := vcdClient.GetEdgeGatewayFromResource(d, "name")
 	if err != nil {
-		return fmt.Errorf("error fetching edge gateway details %#v", err)
+		return diag.Errorf("error fetching edge gateway details %#v", err)
 	}
 
 	err = edgeGateway.Delete(true, true)
 
 	log.Printf("[TRACE] edge gateway deletion completed\n")
-	return err
+	return diag.FromErr(err)
 }
 
 // resourceVcdEdgeGatewayImport is responsible for importing the resource.
@@ -493,7 +495,7 @@ func resourceVcdEdgeGatewayDelete(d *schema.ResourceData, meta interface{}) erro
 // Example import path (_the_id_string_): org.vdc.my-edge-gw
 // Note: the separator can be changed using Provider.import_separator or variable VCD_IMPORT_SEPARATOR
 // Note: the edge gateway can be identified by either the name or the ID
-func resourceVcdEdgeGatewayImport(d *schema.ResourceData, meta interface{}) ([]*schema.ResourceData, error) {
+func resourceVcdEdgeGatewayImport(_ context.Context, d *schema.ResourceData, meta interface{}) ([]*schema.ResourceData, error) {
 	resourceURI := strings.Split(d.Id(), ImportSeparator)
 	if len(resourceURI) != 3 {
 		return nil, fmt.Errorf("resource name must be specified as org-name.vdc-name.edge-gw-name (or edge-gw-ID)")

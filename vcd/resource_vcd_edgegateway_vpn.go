@@ -1,12 +1,12 @@
 package vcd
 
-//lint:file-ignore SA1019 ignore deprecated functions
 //lint:file-ignore U1000 ignore because it is a working example
 
 import (
-	"fmt"
+	"context"
 	"log"
 
+	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/vmware/go-vcloud-director/v2/types/v56"
 )
@@ -51,9 +51,9 @@ var edgeVpnPeerSubnetResource = &schema.Resource{
 
 func resourceVcdEdgeGatewayVpn() *schema.Resource {
 	return &schema.Resource{
-		Create: resourceVcdEdgeGatewayVpnCreate,
-		Read:   resourceVcdEdgeGatewayVpnRead,
-		Delete: resourceVcdEdgeGatewayVpnDelete,
+		CreateContext: resourceVcdEdgeGatewayVpnCreate,
+		ReadContext:   resourceVcdEdgeGatewayVpnRead,
+		DeleteContext: resourceVcdEdgeGatewayVpnDelete,
 
 		Schema: map[string]*schema.Schema{
 
@@ -147,7 +147,7 @@ func resourceVcdEdgeGatewayVpn() *schema.Resource {
 	}
 }
 
-func resourceVcdEdgeGatewayVpnCreate(d *schema.ResourceData, meta interface{}) error {
+func resourceVcdEdgeGatewayVpnCreate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
 	vcdClient := meta.(*VCDClient)
 	log.Printf("[TRACE] CLIENT: %#v", vcdClient)
 
@@ -156,7 +156,7 @@ func resourceVcdEdgeGatewayVpnCreate(d *schema.ResourceData, meta interface{}) e
 
 	edgeGateway, err := vcdClient.GetEdgeGatewayFromResource(d, "edge_gateway")
 	if err != nil {
-		return fmt.Errorf(errorUnableToFindEdgeGateway, err)
+		return diag.Errorf(errorUnableToFindEdgeGateway, err)
 	}
 
 	localSubnetsList := d.Get("local_subnets").(*schema.Set).List()
@@ -218,25 +218,25 @@ func resourceVcdEdgeGatewayVpnCreate(d *schema.ResourceData, meta interface{}) e
 	err = edgeGateway.Refresh()
 	if err != nil {
 		log.Printf("[INFO] Error refreshing edge gateway: %#v", err)
-		return fmt.Errorf("error refreshing edge gateway: %#v", err)
+		return diag.Errorf("error refreshing edge gateway: %#v", err)
 	}
 	task, err := edgeGateway.AddIpsecVPN(ipsecVPNConfig)
 	if err != nil {
 		log.Printf("[INFO] Error setting ipsecVPNConfig rules: %s", err)
-		return fmt.Errorf("error setting ipsecVPNConfig rules: %#v", err)
+		return diag.Errorf("error setting ipsecVPNConfig rules: %#v", err)
 	}
 
 	err = task.WaitTaskCompletion()
 	if err != nil {
-		return fmt.Errorf(errorCompletingTask, err)
+		return diag.Errorf(errorCompletingTask, err)
 	}
 
 	d.SetId(d.Get("edge_gateway").(string))
 
-	return resourceVcdEdgeGatewayVpnRead(d, meta)
+	return resourceVcdEdgeGatewayVpnRead(ctx, d, meta)
 }
 
-func resourceVcdEdgeGatewayVpnDelete(d *schema.ResourceData, meta interface{}) error {
+func resourceVcdEdgeGatewayVpnDelete(_ context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
 	vcdClient := meta.(*VCDClient)
 
 	log.Printf("[TRACE] CLIENT: %#v", vcdClient)
@@ -246,7 +246,7 @@ func resourceVcdEdgeGatewayVpnDelete(d *schema.ResourceData, meta interface{}) e
 
 	edgeGateway, err := vcdClient.GetEdgeGatewayFromResource(d, "edge_gateway")
 	if err != nil {
-		return fmt.Errorf(errorUnableToFindEdgeGateway, err)
+		return diag.Errorf(errorUnableToFindEdgeGateway, err)
 	}
 
 	ipsecVPNConfig := &types.EdgeGatewayServiceConfiguration{
@@ -261,17 +261,17 @@ func resourceVcdEdgeGatewayVpnDelete(d *schema.ResourceData, meta interface{}) e
 	err = edgeGateway.Refresh()
 	if err != nil {
 		log.Printf("[INFO] Error refreshing edge gateway: %#v", err)
-		return fmt.Errorf("error refreshing edge gateway: %#v", err)
+		return diag.Errorf("error refreshing edge gateway: %#v", err)
 	}
 	task, err := edgeGateway.AddIpsecVPN(ipsecVPNConfig)
 	if err != nil {
 		log.Printf("[INFO] Error setting ipsecVPNConfig rules: %s", err)
-		return fmt.Errorf("error setting ipsecVPNConfig rules: %#v", err)
+		return diag.Errorf("error setting ipsecVPNConfig rules: %#v", err)
 	}
 
 	err = task.WaitTaskCompletion()
 	if err != nil {
-		return fmt.Errorf(errorCompletingTask, err)
+		return diag.Errorf(errorCompletingTask, err)
 	}
 
 	d.SetId(d.Get("edge_gateway").(string))
@@ -279,17 +279,20 @@ func resourceVcdEdgeGatewayVpnDelete(d *schema.ResourceData, meta interface{}) e
 	return nil
 }
 
-func resourceVcdEdgeGatewayVpnRead(d *schema.ResourceData, meta interface{}) error {
+func resourceVcdEdgeGatewayVpnRead(_ context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
 	vcdClient := meta.(*VCDClient)
 
 	edgeGateway, err := vcdClient.GetEdgeGatewayFromResource(d, "edge_gateway")
 	if err != nil {
-		return fmt.Errorf(errorUnableToFindEdgeGateway, err)
+		return diag.Errorf(errorUnableToFindEdgeGateway, err)
 	}
 
-	egsc := edgeGateway.EdgeGateway.Configuration.EdgeGatewayServiceConfiguration.GatewayIpsecVpnService
+	var egsc *types.GatewayIpsecVpnService
+	if cfg := edgeGateway.EdgeGateway.Configuration; cfg != nil && cfg.EdgeGatewayServiceConfiguration != nil {
+		egsc = cfg.EdgeGatewayServiceConfiguration.GatewayIpsecVpnService
+	}
 
-	if len(egsc.Tunnel) == 0 {
+	if egsc == nil || len(egsc.Tunnel) == 0 {
 		d.SetId("")
 		return nil
 	}
@@ -339,7 +342,7 @@ func resourceVcdEdgeGatewayVpnRead(d *schema.ResourceData, meta interface{}) err
 		// }
 
 	} else {
-		return fmt.Errorf("multiple tunnels not currently supported")
+		return diag.Errorf("multiple tunnels not currently supported")
 	}
 
 	return nil

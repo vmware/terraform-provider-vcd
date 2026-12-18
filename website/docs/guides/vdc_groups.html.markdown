@@ -76,7 +76,7 @@ NSX-V VDC Group support is provided):
 * [vcd_nsxt_nat_rule](/providers/schubergphilis/vcd/latest/docs/resources/nsxt_nat_rule)
 * [vcd_nsxt_ipsec_vpn_tunnel](/providers/schubergphilis/vcd/latest/docs/resources/nsxt_ipsec_vpn_tunnel)
 * [vcd_nsxt_alb_settings](/providers/schubergphilis/vcd/latest/docs/resources/nsxt_alb_settings)
-* [vcd_nsxt_alb_edgegateway_service_engine_group](/providers/schubergphilis/vcd/latest/docs/resources/nsxt_alb_pool)
+* [vcd_nsxt_alb_edgegateway_service_engine_group](/providers/schubergphilis/vcd/latest/docs/resources/nsxt_alb_edgegateway_service_engine_group)
 * [vcd_nsxt_alb_virtual_service](/providers/schubergphilis/vcd/latest/docs/resources/nsxt_alb_virtual_service)
 * [vcd_nsxt_alb_pool](/providers/schubergphilis/vcd/latest/docs/resources/nsxt_alb_pool)
 

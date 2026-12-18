@@ -3,10 +3,12 @@ package vcd
 import (
 	"context"
 	"fmt"
+	"log"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/vmware/go-vcloud-director/v2/govcd"
 	"github.com/vmware/go-vcloud-director/v2/types/v56"
 )
 
@@ -166,7 +168,7 @@ func resourceVcdLBServerPoolCreate(ctx context.Context, d *schema.ResourceData, 
 		return diag.FromErr(err)
 	}
 	d.SetId(createdPool.ID)
-	return resourceVcdLBServerPoolRead(ctx, d, meta)
+	return readAfterWrite(ctx, d, meta, resourceVcdLBServerPoolRead, "load balancer server pool")
 }
 
 func resourceVcdLBServerPoolRead(_ context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
@@ -178,8 +180,12 @@ func resourceVcdLBServerPoolRead(_ context.Context, d *schema.ResourceData, meta
 	}
 
 	readLBPool, err := edgeGateway.GetLbServerPoolById(d.Id())
-	if err != nil {
+	if govcd.ContainsNotFound(err) {
+		log.Printf("[INFO] unable to find load balancer server pool with ID %s: %s. Removing from state", d.Id(), err)
 		d.SetId("")
+		return nil
+	}
+	if err != nil {
 		return diag.Errorf("unable to find load balancer server pool with ID %s: %s", d.Id(), err)
 	}
 
@@ -197,10 +203,10 @@ func resourceVcdLBServerPoolUpdate(_ context.Context, d *schema.ResourceData, me
 	}
 
 	updateLBPoolConfig, err := getLBPoolType(d)
-	updateLBPoolConfig.ID = d.Id() // We already know an ID for update and it allows to change name
 	if err != nil {
 		return diag.Errorf("could not create load balancer server pool type for update: %s", err)
 	}
+	updateLBPoolConfig.ID = d.Id() // We already know an ID for update and it allows to change name
 
 	updatedLBPool, err := edgeGateway.UpdateLbServerPool(updateLBPoolConfig)
 	if err != nil {

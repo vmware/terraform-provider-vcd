@@ -254,5 +254,5 @@ data "vcd_multisite_site_association" "site1-site2b" {
 ```
 
 
-[site-all-at-once]:https://github.com/vmware/terraform-provider-vcd/tree/main/examples/multi-site/site-all-at-once
-[org-all-at-once]:https://github.com/vmware/terraform-provider-vcd/tree/main/examples/multi-site/org-all-at-once
+[site-all-at-once]:https://github.com/schubergphilis/terraform-provider-vcd/tree/release/v3.x/examples/multi-site/site-all-at-once
+[org-all-at-once]:https://github.com/schubergphilis/terraform-provider-vcd/tree/release/v3.x/examples/multi-site/org-all-at-once

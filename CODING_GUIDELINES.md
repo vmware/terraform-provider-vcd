@@ -69,7 +69,7 @@ the resource in the documentation (`website/docs/d/resource_list.html.markdown`)
 ## Testing
 
 Every feature in the provider must include testing. See
-[TESTING.md](https://github.com/vmware/terraform-provider-vcd/blob/main/TESTING.md)
+[TESTING.md](https://github.com/schubergphilis/terraform-provider-vcd/blob/release/v3.x/TESTING.md)
 for more info.
 
 ## Handling Terraform Read of disappeared (removed by other means than Terraform) entities

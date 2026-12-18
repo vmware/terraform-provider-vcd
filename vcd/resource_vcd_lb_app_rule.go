@@ -3,10 +3,12 @@ package vcd
 import (
 	"context"
 	"fmt"
+	"log"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/vmware/go-vcloud-director/v2/govcd"
 	"github.com/vmware/go-vcloud-director/v2/types/v56"
 )
 
@@ -80,7 +82,7 @@ func resourceVcdLBAppRuleCreate(ctx context.Context, d *schema.ResourceData, met
 		return diag.FromErr(err)
 	}
 	d.SetId(createdPool.ID)
-	return resourceVcdLBAppRuleRead(ctx, d, meta)
+	return readAfterWrite(ctx, d, meta, resourceVcdLBAppRuleRead, "load balancer application rule")
 }
 
 func resourceVcdLBAppRuleRead(_ context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
@@ -92,8 +94,12 @@ func resourceVcdLBAppRuleRead(_ context.Context, d *schema.ResourceData, meta in
 	}
 
 	readLBRule, err := edgeGateway.GetLbAppRuleById(d.Id())
-	if err != nil {
+	if govcd.ContainsNotFound(err) {
+		log.Printf("[INFO] unable to find load balancer application rule with ID %s: %s. Removing from state", d.Id(), err)
 		d.SetId("")
+		return nil
+	}
+	if err != nil {
 		return diag.Errorf("unable to find load balancer application rule with ID %s: %s", d.Id(), err)
 	}
 
@@ -111,10 +117,10 @@ func resourceVcdLBAppRuleUpdate(_ context.Context, d *schema.ResourceData, meta 
 	}
 
 	updateLBRuleConfig, err := getLBAppRuleType(d)
-	updateLBRuleConfig.ID = d.Id() // We already know an ID for update and it allows to change name
 	if err != nil {
 		return diag.Errorf("could not create load balancer application rule type for update: %s", err)
 	}
+	updateLBRuleConfig.ID = d.Id() // We already know an ID for update and it allows to change name
 
 	updatedLBRule, err := edgeGateway.UpdateLbAppRule(updateLBRuleConfig)
 	if err != nil {

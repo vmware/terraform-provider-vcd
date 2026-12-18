@@ -282,7 +282,7 @@ func resourceVcdNsxvFirewallRuleCreate(ctx context.Context, d *schema.ResourceDa
 	}
 
 	d.SetId(createdFirewallRule.ID)
-	return resourceVcdNsxvFirewallRuleRead(ctx, d, meta)
+	return readAfterWrite(ctx, d, meta, resourceVcdNsxvFirewallRuleRead, "firewall rule")
 }
 
 func resourceVcdNsxvFirewallRuleUpdate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
@@ -301,18 +301,17 @@ func resourceVcdNsxvFirewallRuleUpdate(ctx context.Context, d *schema.ResourceDa
 	}
 
 	updateFirewallRule, err := getFirewallRule(d, edgeGateway, vdc, false)
-	updateFirewallRule.ID = d.Id() // We already know an ID for update and it allows to change name
-
 	if err != nil {
 		return diag.Errorf("could not create firewall rule type for update: %s", err)
 	}
+	updateFirewallRule.ID = d.Id() // We already know an ID for update and it allows to change name
 
 	_, err = edgeGateway.UpdateNsxvFirewallRule(updateFirewallRule)
 	if err != nil {
 		return diag.Errorf("unable to update firewall rule with ID %s: %s", d.Id(), err)
 	}
 
-	return resourceVcdNsxvFirewallRuleRead(ctx, d, meta)
+	return readAfterWrite(ctx, d, meta, resourceVcdNsxvFirewallRuleRead, "firewall rule")
 }
 
 func resourceVcdNsxvFirewallRuleRead(_ context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
@@ -340,9 +339,13 @@ func resourceVcdNsxvFirewallRuleRead(_ context.Context, d *schema.ResourceData, 
 	}
 
 	readFirewallRule, err := edgeGateway.GetNsxvFirewallRuleById(id)
-	if err != nil {
+	if !isDatasource && govcd.ContainsNotFound(err) {
+		log.Printf("[INFO] unable to find firewall rule with ID %s: %s. Removing from state", id, err)
 		d.SetId("")
-		return diag.Errorf("unable to find firewall rule with ID %s: %s", d.Id(), err)
+		return nil
+	}
+	if err != nil {
+		return diag.Errorf("unable to find firewall rule with ID %s: %s", id, err)
 	}
 
 	err = setFirewallRuleData(d, readFirewallRule, edgeGateway, vdc)

@@ -56,7 +56,7 @@ VCD starting with version 3.10:
   provides capability to allocate floating IPs or IP Prefixes
 * [`vcd_ip_space_custom_quota`](/providers/schubergphilis/vcd/latest/docs/resources/ip_space_custom_quota) -
   provides capability to set Org specific Custom Quotas and override default ones defined in
-  [`vcd_ip_space`](/providers/schubergphilis/vcd/latest/docs/resources/ip_space_custom_quota)
+  [`vcd_ip_space`](/providers/schubergphilis/vcd/latest/docs/resources/ip_space)
 * [`vcd_external_network_v2`](/providers/schubergphilis/vcd/latest/docs/resources/external_network_v2) -
   fields `use_ip_spaces` and `dedicated_org_id` (applicable only to T0 or T0 VRF backed networks
   also known as Provider Gateways in UI)
@@ -161,7 +161,7 @@ Here is what this snippet does:
 * Allocates a floating IP for manual usage using 
   [`vcd_ip_space_ip_allocation`](/providers/schubergphilis/vcd/latest/docs/resources/ip_space_ip_allocation)
   resource (usage_state="USED_MANUAL")
-* Creates a [routed network](/providers/schubergphilis/vcd/latest/docs/resources/routed_network_v2) and
+* Creates a [routed network](/providers/schubergphilis/vcd/latest/docs/resources/network_routed_v2) and
   uses [IP Prefix allocation](/providers/schubergphilis/vcd/latest/docs/resources/ip_space_ip_allocation)
 
 ```hcl

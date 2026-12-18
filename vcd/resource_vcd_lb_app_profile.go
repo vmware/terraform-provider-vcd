@@ -3,10 +3,12 @@ package vcd
 import (
 	"context"
 	"fmt"
+	"log"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
+	"github.com/vmware/go-vcloud-director/v2/govcd"
 	"github.com/vmware/go-vcloud-director/v2/types/v56"
 )
 
@@ -139,7 +141,7 @@ func resourceVcdLBAppProfileCreate(ctx context.Context, d *schema.ResourceData, 
 		return diag.FromErr(err)
 	}
 	d.SetId(createdPool.ID)
-	return resourceVcdLBAppProfileRead(ctx, d, meta)
+	return readAfterWrite(ctx, d, meta, resourceVcdLBAppProfileRead, "load balancer application profile")
 }
 
 func resourceVcdLBAppProfileRead(_ context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
@@ -151,8 +153,12 @@ func resourceVcdLBAppProfileRead(_ context.Context, d *schema.ResourceData, meta
 	}
 
 	readLBProfile, err := edgeGateway.GetLbAppProfileById(d.Id())
-	if err != nil {
+	if govcd.ContainsNotFound(err) {
+		log.Printf("[INFO] unable to find load balancer application profile with ID %s: %s. Removing from state", d.Id(), err)
 		d.SetId("")
+		return nil
+	}
+	if err != nil {
 		return diag.Errorf("unable to find load balancer application profile with ID %s: %s", d.Id(), err)
 	}
 
@@ -170,10 +176,10 @@ func resourceVcdLBAppProfileUpdate(_ context.Context, d *schema.ResourceData, me
 	}
 
 	updateLBProfileConfig, err := getLBAppProfileType(d)
-	updateLBProfileConfig.ID = d.Id() // We already know an ID for update and it allows to change name
 	if err != nil {
 		return diag.Errorf("unable to create load balancer application profile type for update: %s", err)
 	}
+	updateLBProfileConfig.ID = d.Id() // We already know an ID for update and it allows to change name
 
 	updatedLBProfile, err := edgeGateway.UpdateLbAppProfile(updateLBProfileConfig)
 	if err != nil {

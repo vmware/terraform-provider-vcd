@@ -5,12 +5,12 @@ package vcd
 import (
 	"fmt"
 	"regexp"
+	"slices"
 	"testing"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/resource"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/terraform"
 	"github.com/vmware/go-vcloud-director/v2/govcd"
-	"slices"
 )
 
 // Terraform codebase for VM management is very complicated and is backed by 4 SDK types of VM:

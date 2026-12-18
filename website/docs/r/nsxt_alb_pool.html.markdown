@@ -109,7 +109,7 @@ The following arguments are supported:
 * `ssl_enabled` (Optional; *v3.11+*) Enables SSL - Will be turned on automatically when CA certificates are used
 * `ca_certificate_ids` - (Optional) A set of CA Certificates to be used when validating certificates presented by the
   pool members. Can be looked up using
-  [vcd_library_certificate](/providers/schubergphilis/vcd/latest/docs/data-sources/library_certificate) data source
+  [vcd_library_certificate](/providers/schubergphilis/vcd/latest/docs/data-sources/certificate_library) data source
 * `cn_check_enabled` - (Optional) Specifies whether to check the common name of the certificate presented by the pool
   member
 * `domain_names` - (Optional) A set of domain names which will be used to verify the common names or subject alternative

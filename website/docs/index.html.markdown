@@ -6,12 +6,12 @@ description: |-
   The VMware Cloud Director provider is used to interact with the resources supported by VMware Cloud Director. The provider needs to be configured with the proper credentials before it can be used.
 ---
 
-# VMware Cloud Director Provider 3.15
+# VMware Cloud Director Provider 3.16
 
 The VMware Cloud Director provider is used to interact with the resources supported by VMware Cloud Director. The provider needs to be configured with the proper credentials before it can be used.
 
 Use the navigation to the left to read about the available resources. Please refer to
-[CHANGELOG.md](https://github.com/vmware/terraform-provider-vcd/blob/main/CHANGELOG.md)
+[CHANGELOG.md](https://github.com/schubergphilis/terraform-provider-vcd/blob/release/v3.x/CHANGELOG.md)
 to track feature additions.
 
 ~> **NOTE:** The VMware Cloud Director Provider documentation pages include *v2.x+* or *v3.x+* labels in resource and/or field
@@ -520,6 +520,6 @@ environment variable. When enabled, the provider will not reconnect, but reuse a
 minutes, and then connect again.
 
 [service-account]: /providers/schubergphilis/vcd/latest/docs/resources/service_account
-[service-account-script]: https://github.com/vmware/terraform-provider-vcd/blob/main/scripts/create_service_account.sh
-[api-token]: /providers/schubergphilis/vcd/latest/docs/resource/api_token
+[service-account-script]: https://github.com/schubergphilis/terraform-provider-vcd/blob/release/v3.x/scripts/create_service_account.sh
+[api-token]: /providers/schubergphilis/vcd/latest/docs/resources/api_token
 

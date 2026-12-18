@@ -134,4 +134,4 @@ The above would import the `dns-imported` Edge Gateway DNS forwarder configurati
 Edge Gateway.
 
 [docs-import]: https://www.terraform.io/docs/import/
-[importing-resources]:https://registry.terraform.io/providers/vmware/vcd/3.10.0/docs/guides/importing_resources
+[importing-resources]:https://registry.terraform.io/providers/schubergphilis/vcd/latest/docs/guides/importing_resources

@@ -3,11 +3,13 @@ package vcd
 import (
 	"context"
 	"fmt"
+	"log"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
+	"github.com/vmware/go-vcloud-director/v2/govcd"
 	"github.com/vmware/go-vcloud-director/v2/types/v56"
 )
 
@@ -132,7 +134,7 @@ func resourceVcdLBVirtualServerCreate(ctx context.Context, d *schema.ResourceDat
 	}
 
 	d.SetId(createdVirtualServer.ID)
-	return resourceVcdLBVirtualServerRead(ctx, d, meta)
+	return readAfterWrite(ctx, d, meta, resourceVcdLBVirtualServerRead, "load balancer virtual server")
 }
 
 func resourceVcdLBVirtualServerRead(_ context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
@@ -144,8 +146,12 @@ func resourceVcdLBVirtualServerRead(_ context.Context, d *schema.ResourceData, m
 	}
 
 	readVirtualServer, err := edgeGateway.GetLbVirtualServerById(d.Id())
-	if err != nil {
+	if govcd.ContainsNotFound(err) {
+		log.Printf("[INFO] unable to find load balancer virtual server with ID %s: %s. Removing from state", d.Id(), err)
 		d.SetId("")
+		return nil
+	}
+	if err != nil {
 		return diag.Errorf("unable to find load balancer virtual server with ID %s: %s", d.Id(), err)
 	}
 
@@ -163,11 +169,10 @@ func resourceVcdLBVirtualServerUpdate(_ context.Context, d *schema.ResourceData,
 	}
 
 	updateVirtualServerConfig, err := getLBVirtualServerType(d)
-	updateVirtualServerConfig.ID = d.Id() // We already know an ID for update and it allows to change name
-
 	if err != nil {
 		return diag.Errorf("could not create load balancer virtual server type for update: %s", err)
 	}
+	updateVirtualServerConfig.ID = d.Id() // We already know an ID for update and it allows to change name
 
 	updatedVirtualServer, err := edgeGateway.UpdateLbVirtualServer(updateVirtualServerConfig)
 	if err != nil {

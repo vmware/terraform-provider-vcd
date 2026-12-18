@@ -1,12 +1,13 @@
 package vcd
 
-//lint:file-ignore SA1019 ignore deprecated functions
 import (
+	"context"
 	"fmt"
 	"log"
 	"net/url"
 	"strings"
 
+	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/validation"
 	"github.com/vmware/go-vcloud-director/v2/govcd"
@@ -15,11 +16,11 @@ import (
 
 func resourceVcdExternalNetwork() *schema.Resource {
 	return &schema.Resource{
-		Create: resourceVcdExternalNetworkCreate,
-		Delete: resourceVcdExternalNetworkDelete,
-		Read:   resourceVcdExternalNetworkRead,
+		CreateContext: resourceVcdExternalNetworkCreate,
+		DeleteContext: resourceVcdExternalNetworkDelete,
+		ReadContext:   resourceVcdExternalNetworkRead,
 		Importer: &schema.ResourceImporter{
-			State: resourceVcdExternalNetworkImport,
+			StateContext: resourceVcdExternalNetworkImport,
 		},
 		DeprecationMessage: "Please use resource vcd_external_network_v2 instead",
 		Schema: map[string]*schema.Schema{
@@ -142,31 +143,31 @@ func resourceVcdExternalNetwork() *schema.Resource {
 }
 
 // resourceVcdExternalNetworkCreate creates a new external network from a resource definition
-func resourceVcdExternalNetworkCreate(d *schema.ResourceData, meta interface{}) error {
+func resourceVcdExternalNetworkCreate(ctx context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
 	log.Printf("[TRACE] external network creation initiated")
 
 	vcdClient := meta.(*VCDClient)
 
 	params, err := getExternalNetworkInput(d, vcdClient)
 	if err != nil {
-		return err
+		return diag.FromErr(err)
 	}
 
 	task, err := govcd.CreateExternalNetwork(vcdClient.VCDClient, params)
 	if err != nil {
 		log.Printf("[DEBUG] Error creating external network: %#v", err)
-		return fmt.Errorf("error creating external network: %#v", err)
+		return diag.Errorf("error creating external network: %#v", err)
 	}
 
 	err = task.WaitTaskCompletion()
 	if err != nil {
 		log.Printf("[DEBUG] Error waiting for external network to finish: %#v", err)
-		return fmt.Errorf("error waiting for external network to finish: %#v", err)
+		return diag.Errorf("error waiting for external network to finish: %#v", err)
 	}
 
 	d.SetId(d.Get("name").(string))
 	log.Printf("[TRACE] external network created: %#v", task)
-	return resourceVcdExternalNetworkRead(d, meta)
+	return resourceVcdExternalNetworkRead(ctx, d, meta)
 }
 
 func setExternalNetworkData(d *schema.ResourceData, extNetRes StringMap) error {
@@ -188,8 +189,8 @@ func setExternalNetworkData(d *schema.ResourceData, extNetRes StringMap) error {
 	return nil
 }
 
-func resourceVcdExternalNetworkRead(d *schema.ResourceData, meta interface{}) error {
-	return genericVcdExternalNetworkRead(d, meta, "resource")
+func resourceVcdExternalNetworkRead(_ context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
+	return diag.FromErr(genericVcdExternalNetworkRead(d, meta, "resource"))
 }
 
 // genericVcdExternalNetworkRead fetches information about an existing external network
@@ -222,7 +223,7 @@ func genericVcdExternalNetworkRead(d *schema.ResourceData, meta interface{}, ori
 }
 
 // resourceVcdExternalNetworkDelete deletes an external network, optionally removing all objects in it as well
-func resourceVcdExternalNetworkDelete(d *schema.ResourceData, meta interface{}) error {
+func resourceVcdExternalNetworkDelete(_ context.Context, d *schema.ResourceData, meta interface{}) diag.Diagnostics {
 	log.Printf("[TRACE] external network delete started")
 
 	vcdClient := meta.(*VCDClient)
@@ -230,13 +231,13 @@ func resourceVcdExternalNetworkDelete(d *schema.ResourceData, meta interface{}) 
 	externalNetwork, err := vcdClient.GetExternalNetworkByNameOrId(d.Id())
 	if err != nil {
 		log.Printf("[DEBUG] Error fetching external network details %s", err)
-		return fmt.Errorf("error fetching external network details %s", err)
+		return diag.Errorf("error fetching external network details %s", err)
 	}
 
 	err = externalNetwork.DeleteWait()
 	if err != nil {
 		log.Printf("[DEBUG] Error removing external network %#v", err)
-		return fmt.Errorf("error removing external network %s", err)
+		return diag.Errorf("error removing external network %s", err)
 	}
 
 	log.Printf("[TRACE] external network delete completed: %#v", externalNetwork)
@@ -444,7 +445,7 @@ func getExternalNetworkResource(vcdClient *govcd.VCDClient, extNetIdentifier str
 //
 // Example import path (id): externalNetworkName
 // Example import command:   terraform import vcd_external_network.externalNetworkName externalNetworkName
-func resourceVcdExternalNetworkImport(d *schema.ResourceData, meta interface{}) ([]*schema.ResourceData, error) {
+func resourceVcdExternalNetworkImport(_ context.Context, d *schema.ResourceData, meta interface{}) ([]*schema.ResourceData, error) {
 
 	vcdClient := meta.(*VCDClient)
 	extNetRes, ID, err := getExternalNetworkResource(vcdClient.VCDClient, d.Id())

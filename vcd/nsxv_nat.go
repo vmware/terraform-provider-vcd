@@ -1,9 +1,9 @@
 package vcd
 
-//lint:file-ignore SA1019 ignore deprecated functions
 import (
 	"context"
 	"fmt"
+	"log"
 	"strings"
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
@@ -45,7 +45,7 @@ func natRuleCreate(natType string, setData natRuleDataSetter, getNatRule natRule
 		}
 
 		d.SetId(createdNatRule.ID)
-		return natRuleRead("id", natType, setData)(ctx, d, meta)
+		return readAfterWrite(ctx, d, meta, natRuleRead("id", natType, setData), "NAT ("+natType+") rule")
 	}
 }
 
@@ -79,7 +79,7 @@ func natRuleUpdate(natType string, setData natRuleDataSetter, getNatRule natRule
 			return diag.Errorf("error setting data: %s", err)
 		}
 
-		return natRuleRead("id", natType, setData)(ctx, d, meta)
+		return readAfterWrite(ctx, d, meta, natRuleRead("id", natType, setData), "NAT ("+natType+") rule")
 	}
 }
 
@@ -106,8 +106,13 @@ func natRuleRead(idField, natType string, setData natRuleDataSetter) schema.Read
 		}
 
 		readNatRule, err := edgeGateway.GetNsxvNatRuleById(idValue)
-		if err != nil {
+		// Only the resources read the rule by "id"; the data sources use "rule_id" and must fail instead
+		if idField == "id" && govcd.ContainsNotFound(err) {
+			log.Printf("[INFO] unable to find NAT (%s) rule with ID '%s': %s. Removing from state", natType, idValue, err)
 			d.SetId("")
+			return nil
+		}
+		if err != nil {
 			return diag.Errorf("unable to find NAT (%s) rule with ID '%s': %s", natType, idValue, err)
 		}
 

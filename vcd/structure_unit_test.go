@@ -3,8 +3,12 @@
 package vcd
 
 import (
+	"context"
 	"reflect"
 	"testing"
+
+	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
+	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 )
 
 // Test_jsonToCompactString checks that an unmarshaled JSON is correctly converted into a compact string.
@@ -255,6 +259,73 @@ func Test_removeItemsFromMapWithKeyPrefixes(t *testing.T) {
 		t.Run(tt.name, func(t *testing.T) {
 			if got := removeItemsFromMapWithKeyPrefixes(tt.args.input, tt.args.prefixes); !reflect.DeepEqual(got, tt.want) {
 				t.Errorf("removeItemsFromMapWithKeyPrefixes() = %v, want %v", got, tt.want)
+			}
+		})
+	}
+}
+
+// Test_readAfterWrite checks that readAfterWrite keeps the ID of a newly written object in state when the
+// read that follows clears it, and that the diagnostics returned by the read are preserved.
+func Test_readAfterWrite(t *testing.T) {
+	const id = "urn:vcloud:test:1"
+	warning := diag.Diagnostic{Severity: diag.Warning, Summary: "a warning"}
+	readError := diag.Diagnostic{Severity: diag.Error, Summary: "a read error"}
+	notFound := diag.Diagnostic{Severity: diag.Error, Summary: "test object with ID " + id + " could not be found after it was saved"}
+
+	tests := []struct {
+		name      string
+		clearId   bool
+		readDiags diag.Diagnostics
+		want      diag.Diagnostics
+	}{
+		{
+			name: "object found",
+		},
+		{
+			name:      "object found with warning",
+			readDiags: diag.Diagnostics{warning},
+			want:      diag.Diagnostics{warning},
+		},
+		{
+			name:    "object not found",
+			clearId: true,
+			want:    diag.Diagnostics{notFound},
+		},
+		{
+			name:      "object not found with warning",
+			clearId:   true,
+			readDiags: diag.Diagnostics{warning},
+			want:      diag.Diagnostics{warning, notFound},
+		},
+		{
+			name:      "read error",
+			readDiags: diag.Diagnostics{readError},
+			want:      diag.Diagnostics{readError},
+		},
+		{
+			name:      "read error with cleared ID",
+			clearId:   true,
+			readDiags: diag.Diagnostics{readError},
+			want:      diag.Diagnostics{readError},
+		},
+	}
+	for _, tt := range tests {
+		t.Run(tt.name, func(t *testing.T) {
+			d := schema.TestResourceDataRaw(t, map[string]*schema.Schema{}, map[string]interface{}{})
+			d.SetId(id)
+			read := func(_ context.Context, d *schema.ResourceData, _ interface{}) diag.Diagnostics {
+				if tt.clearId {
+					d.SetId("")
+				}
+				return tt.readDiags
+			}
+
+			got := readAfterWrite(context.Background(), d, nil, read, "test object")
+			if !reflect.DeepEqual(got, tt.want) {
+				t.Errorf("readAfterWrite() diagnostics = %v, want %v", got, tt.want)
+			}
+			if d.Id() != id {
+				t.Errorf("readAfterWrite() left ID %q, want %q", d.Id(), id)
 			}
 		})
 	}

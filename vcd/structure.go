@@ -2,6 +2,7 @@ package vcd
 
 import (
 	"bytes"
+	"context"
 	"encoding/json"
 	"fmt"
 	"os"
@@ -9,6 +10,7 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/hashicorp/terraform-plugin-sdk/v2/diag"
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/schema"
 	"github.com/vmware/go-vcloud-director/v2/types/v56"
 )
@@ -356,7 +358,7 @@ func stringOnNotNil(p *string) string {
 // Checks if a file exists
 func fileExists(filename string) bool {
 	f, err := os.Stat(filename) // #nosec G703 -- callers pass file names chosen by the user or by tests
-	if os.IsNotExist(err) {
+	if err != nil {
 		return false
 	}
 	fileMode := f.Mode()
@@ -414,4 +416,19 @@ func firstNonEmpty(args ...string) string {
 		}
 	}
 	return ""
+}
+
+// readAfterWrite calls read at the end of a create or update. read removes a resource from state when VCD
+// reports it as not found, but right after a write that means VCD did not return the object as expected.
+// In that case the ID is kept, so Terraform keeps tracking the object, and an error is returned.
+func readAfterWrite(ctx context.Context, d *schema.ResourceData, meta interface{}, read schema.ReadContextFunc, what string) diag.Diagnostics {
+	id := d.Id()
+	diags := read(ctx, d, meta)
+	if d.Id() == "" {
+		d.SetId(id)
+		if !diags.HasError() {
+			diags = append(diags, diag.Errorf("%s with ID %s could not be found after it was saved", what, id)...)
+		}
+	}
+	return diags
 }
