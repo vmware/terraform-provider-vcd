@@ -1,3 +1,47 @@
+## 3.16.0 (December 18, 2026)
+
+### IMPROVEMENTS
+* Resources `vcd_vapp_vm` and `vcd_vm` support a new field `power_cycle_on_placement_policy_change`. When it is
+  `true`, a change of `placement_policy_id` powers off the VM before the change is applied, for example to move
+  between hosts with a different CPU vendor, and powers it on again according to `power_on`. The field can be set
+  in the same apply as the placement policy change, and respects `prevent_update_power_off`
+  ([#6](https://github.com/schubergphilis/terraform-provider-vcd/pull/6))
+
+### BUG FIXES
+* `vcd_vapp_vm` and `vcd_vm` no longer wait the full `network_dhcp_wait_seconds` on every refresh for
+  DHCP NICs that already have an IP in state. A refresh only waits briefly for guest tools to report
+  the IP and keeps the known IP when nothing is reported. The known IP is not reused when the NIC's
+  MAC address, network or IP allocation mode changed, and Create and Update still wait the full time
+  ([#7](https://github.com/schubergphilis/terraform-provider-vcd/pull/7))
+* `vcd_nsxt_distributed_firewall_rule` now checks after a create that the rule exists and is above
+  `above_rule_id`, and removes and creates it again when another writer to the same VDC Group
+  overwrote the rule list at the same time. The new rule is identified by a temporary marker in its
+  description, so rules of other writers are never taken over or removed, and a rule that cannot be
+  removed or configured is kept in state
+  ([#8](https://github.com/schubergphilis/terraform-provider-vcd/pull/8))
+* NSX-V `vcd_lb_*`, `vcd_nsxv_firewall_rule`, `vcd_nsxv_dnat` and `vcd_nsxv_snat` resources that were
+  deleted outside Terraform are now removed from state instead of failing every plan. Other errors,
+  such as an HTTP 503 from VCD, are reported and leave the state untouched ([#16](https://github.com/schubergphilis/terraform-provider-vcd/pull/16))
+* `vcd_edgegateway` is no longer removed from state when VCD returns a transient error while it is
+  read, and an update now fails when the edge gateway cannot be retrieved instead of reporting
+  success ([#16](https://github.com/schubergphilis/terraform-provider-vcd/pull/16))
+* Fix a provider crash when updating an NSX-V firewall rule or load balancer object whose
+  configuration cannot be converted, and when reading `vcd_edgegateway_vpn` on an edge gateway
+  without IPsec VPN configuration ([#16](https://github.com/schubergphilis/terraform-provider-vcd/pull/16))
+
+### NOTES
+* The provider is now built with Go 1.27.5 and requires Go 1.26 or later to build. Bumps
+  `golang.org/x/net`, `golang.org/x/text`, `golang.org/x/sys`, `golang.org/x/crypto` and
+  `google.golang.org/grpc` to address known vulnerabilities, `terraform-plugin-sdk/v2` to v2.41.1 and
+  [`go-vcloud-director`](https://github.com/vmware/go-vcloud-director/tree/release/v2.x) to v2.26.2 ([#13](https://github.com/schubergphilis/terraform-provider-vcd/pull/13))
+* Examples, documentation and README now use the `schubergphilis/vcd` provider source and link to
+  this repository and its registry pages. The CSE 4.2 examples require provider v3.15.0 or later ([#14](https://github.com/schubergphilis/terraform-provider-vcd/pull/14))
+* NSX-V load balancer, NAT, firewall rule, DHCP relay and IP set resources, and the edge gateway and
+  external network data sources, use the context-aware functions of the Terraform plugin SDK instead
+  of the deprecated ones ([#15](https://github.com/schubergphilis/terraform-provider-vcd/pull/15))
+* `vcd_edgegateway`, `vcd_edgegateway_settings`, `vcd_edgegateway_vpn` and `vcd_external_network`
+  also use the context-aware functions of the Terraform plugin SDK instead of the deprecated ones ([#16](https://github.com/schubergphilis/terraform-provider-vcd/pull/16))
+
 ## 3.15.1 (December 16, 2026)
 
 ### BUG FIXES
