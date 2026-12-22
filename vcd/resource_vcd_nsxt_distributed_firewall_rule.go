@@ -187,7 +187,7 @@ func resourceVcdNsxtDistributedFirewallRuleUpdate(ctx context.Context, d *schema
 		return diag.Errorf("[Distributed Firewall Rule update] error retrieving Firewall Rule By ID: %s", err)
 	}
 
-	firewallRuleType, err := getDistributedFirewallRuleType(vcdClient, d, "create")
+	firewallRuleType, err := getDistributedFirewallRuleType(vcdClient, d, "update")
 	if err != nil {
 		return diag.Errorf("[Distributed Firewall Rule update] error getting Distributed Firewall Rule type: %s", err)
 	}
@@ -195,7 +195,7 @@ func resourceVcdNsxtDistributedFirewallRuleUpdate(ctx context.Context, d *schema
 	firewallRuleType.ID = rule.Rule.ID
 	_, err = rule.Update(firewallRuleType)
 	if err != nil {
-		return diag.Errorf("[Distributed Firewall Rule update] errorupdating Distributed Firewall Rule: %s", err)
+		return diag.Errorf("[Distributed Firewall Rule update] error updating Distributed Firewall Rule: %s", err)
 	}
 
 	return resourceVcdNsxtDistributedFirewallRuleRead(ctx, d, meta)
@@ -218,6 +218,7 @@ func resourceVcdNsxtDistributedFirewallRuleRead(_ context.Context, d *schema.Res
 	if err != nil {
 		if govcd.ContainsNotFound(err) {
 			d.SetId("")
+			return nil
 		}
 		return diag.Errorf("[Distributed Firewall Rule read] error retrieving Firewall Rule By ID: %s", err)
 	}
