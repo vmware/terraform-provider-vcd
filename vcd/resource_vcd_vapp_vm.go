@@ -853,7 +853,7 @@ func resourceVcdVAppVmCreate(_ context.Context, d *schema.ResourceData, meta int
 	diags := genericResourceVmCreate(d, meta, vappVmType)
 	// We need to check if there were errors, as genericResourceVmCreate can also return a warning
 	if diags.HasError() {
-		return diags
+		return vmStateAfterFailedCreate(d, meta, diags, genericVcdVmRead)
 	}
 
 	timeElapsed := time.Since(startTime)
@@ -864,6 +864,47 @@ func resourceVcdVAppVmCreate(_ context.Context, d *schema.ResourceData, meta int
 	}
 	dSet(d, "imported", false)
 	return genericVcdVmRead(d, meta, "resource")
+}
+
+// vmStateAfterFailedCreate handles errors that happen after the VM was created and its ID was stored with d.SetId().
+//
+// When Create returns an error and the ID is set, Terraform Plugin SDK stores the planned values in state, although some
+// of them were not applied. To avoid that, the VM is read from VCD.
+//
+// The original create errors are always returned and the ID of the created VM is always kept. If the VM cannot be read, a
+// warning is added.
+func vmStateAfterFailedCreate(d *schema.ResourceData, meta interface{}, createDiags diag.Diagnostics,
+	readVm func(d *schema.ResourceData, meta interface{}, origin string) diag.Diagnostics) diag.Diagnostics {
+	vmId := d.Id()
+	if vmId == "" {
+		// The VM was not created - there is nothing to read
+		return createDiags
+	}
+
+	util.Logger.Printf("[DEBUG] [VM create] VM %s was created, but its configuration failed. Reading its actual state", vmId)
+	warningSummary := fmt.Sprintf("unable to read VM %s after its creation failed: "+
+		"the state may contain values that were not applied", vmId)
+
+	for _, readDiag := range readVm(d, meta, "create") {
+		if readDiag.Severity == diag.Error {
+			readDiag.Severity = diag.Warning
+			readDiag.Detail = strings.TrimSpace(readDiag.Summary + "\n" + readDiag.Detail)
+			readDiag.Summary = warningSummary
+		}
+		createDiags = append(createDiags, readDiag)
+	}
+
+	// The read function removes the ID without an error when the parent vApp is not found
+	if d.Id() == "" {
+		d.SetId(vmId)
+		createDiags = append(createDiags, diag.Diagnostic{
+			Severity: diag.Warning,
+			Summary:  warningSummary,
+			Detail:   "the VM or its parent vApp was not found",
+		})
+	}
+
+	return createDiags
 }
 
 // genericResourceVmCreate does the following:
@@ -1237,7 +1278,6 @@ func createVmFromImage(d *schema.ResourceData, meta interface{}, vmType typeOfVm
 		util.Logger.Printf("[VM create] VM from template after creation %# v", pretty.Formatter(vm.VM))
 		vapp, err = vm.GetParentVApp()
 		if err != nil {
-			d.SetId("")
 			return nil, fmt.Errorf("[VM creation] error retrieving vApp from standalone VM %s : %s", vmName, err)
 		}
 		util.Logger.Printf("[VM create] vApp after creation %# v", pretty.Formatter(vapp.VApp))
@@ -2496,6 +2536,14 @@ func resourceVcdVAppVmDelete(_ context.Context, d *schema.ResourceData, meta int
 	log.Printf("[DEBUG] [VM delete] started")
 
 	vcdClient := meta.(*VCDClient)
+
+	// `vapp_name` of a standalone VM is computed. It can be empty if the VM was created, but could not be read afterwards
+	if d.Get("vapp_name").(string) == "" {
+		diags := genericVcdVmRead(d, meta, "delete")
+		if diags.HasError() {
+			return diags
+		}
+	}
 
 	vcdClient.lockParentVapp(d)
 	defer vcdClient.unLockParentVapp(d)
