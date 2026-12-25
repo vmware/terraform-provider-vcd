@@ -7,6 +7,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/resource"
 	"github.com/vmware/go-vcloud-director/v2/govcd"
+	"github.com/vmware/go-vcloud-director/v2/types/v56"
 )
 
 func init() {
@@ -41,6 +42,17 @@ func TestAccVcdVAppProperties(t *testing.T) {
 	}
 	debugPrintf("#[DEBUG] CONFIGURATION: %s\n", configText)
 
+	removeGuestProperties := func() {
+		t.Log("Removing all vApp guest properties outside of Terraform for next step")
+		_, err := vapp.SetProductSectionList(&types.ProductSectionList{
+			ProductSection: &types.ProductSection{Info: "Custom properties"},
+		})
+		if err != nil {
+			t.Errorf("error manually removing vApp guest properties: %s", err)
+			t.FailNow()
+		}
+	}
+
 	resource.Test(t, resource.TestCase{
 		ProviderFactories: testAccProviders,
 		CheckDestroy:      testAccCheckVcdVAppVmDestroy(vappName2),
@@ -60,6 +72,22 @@ func TestAccVcdVAppProperties(t *testing.T) {
 					testAccCheckVcdVAppExists("vcd_vapp."+t.Name(), &vapp),
 					resource.TestCheckResourceAttr("vcd_vapp."+t.Name(), "name", t.Name()),
 					resource.TestCheckNoResourceAttr("vcd_vapp."+t.Name(), `guest_properties.guest.hostname`),
+					resource.TestCheckResourceAttr("vcd_vapp."+t.Name(), `guest_properties.guest.another.subkey`, "new-value"),
+					resource.TestCheckResourceAttr("vcd_vapp."+t.Name(), `guest_properties.guest.third.subkey`, "third-value"),
+				),
+			},
+			// Validates that guest properties removed outside of Terraform are detected. Covers issue #1432
+			{
+				Config:             configText1,
+				PreConfig:          removeGuestProperties,
+				PlanOnly:           true,
+				ExpectNonEmptyPlan: true,
+			},
+			// Applies the same configuration again, so that the next step removes the properties with Terraform
+			{
+				Config: configText1,
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("vcd_vapp."+t.Name(), `guest_properties.%`, "2"),
 					resource.TestCheckResourceAttr("vcd_vapp."+t.Name(), `guest_properties.guest.another.subkey`, "new-value"),
 					resource.TestCheckResourceAttr("vcd_vapp."+t.Name(), `guest_properties.guest.third.subkey`, "third-value"),
 				),
