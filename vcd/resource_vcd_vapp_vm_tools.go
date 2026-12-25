@@ -763,10 +763,14 @@ func getGuestProperties(d *schema.ResourceData) (*types.ProductSectionList, erro
 func setGuestProperties(d *schema.ResourceData, properties *types.ProductSectionList) error {
 	data := make(map[string]string)
 
-	// if properties object does not have actual properties - do not set it at all (leave Terraform 'null')
-	log.Printf("[TRACE] Setting empty properties into statefile because no properties were specified")
+	// if properties object does not have actual properties - clear the value only if there is one, so that properties
+	// removed outside of Terraform are detected. Otherwise, do not set it at all (leave Terraform 'null')
 	if properties == nil || properties.ProductSection == nil || len(properties.ProductSection.Property) == 0 {
-		return nil
+		if len(d.Get("guest_properties").(map[string]interface{})) == 0 {
+			return nil
+		}
+		log.Printf("[TRACE] Setting empty properties into statefile because no properties were found")
+		return d.Set("guest_properties", data)
 	}
 
 	for _, prop := range properties.ProductSection.Property {

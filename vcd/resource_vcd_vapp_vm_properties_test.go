@@ -7,6 +7,7 @@ import (
 
 	"github.com/hashicorp/terraform-plugin-sdk/v2/helper/resource"
 	"github.com/vmware/go-vcloud-director/v2/govcd"
+	"github.com/vmware/go-vcloud-director/v2/types/v56"
 )
 
 func TestAccVcdVAppVmProperties(t *testing.T) {
@@ -72,6 +73,17 @@ func TestAccVcdVAppVmProperties(t *testing.T) {
 		t.Log("Deleting vApp successful")
 	}
 
+	removeGuestProperties := func() {
+		t.Log("Removing all VM guest properties outside of Terraform for next step")
+		_, err := vm.SetProductSectionList(&types.ProductSectionList{
+			ProductSection: &types.ProductSection{Info: "Custom properties"},
+		})
+		if err != nil {
+			t.Errorf("error manually removing VM guest properties: %s", err)
+			t.FailNow()
+		}
+	}
+
 	resource.Test(t, resource.TestCase{
 		ProviderFactories: testAccProviders,
 		CheckDestroy:      testAccCheckVcdVAppVmDestroy(vappName2),
@@ -94,6 +106,13 @@ func TestAccVcdVAppVmProperties(t *testing.T) {
 					resource.TestCheckResourceAttr("vcd_vapp_vm."+vmName, `guest_properties.guest.another.subkey`, "new-value"),
 					resource.TestCheckResourceAttr("vcd_vapp_vm."+vmName, `guest_properties.guest.third.subkey`, "third-value"),
 				),
+			},
+			// Validates that guest properties removed outside of Terraform are detected. Covers issue #1432
+			{
+				Config:             configText1,
+				PreConfig:          removeGuestProperties,
+				PlanOnly:           true,
+				ExpectNonEmptyPlan: true,
 			},
 			{
 				Config: configText2,
