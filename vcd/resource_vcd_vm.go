@@ -34,7 +34,7 @@ func resourceVcdStandaloneVmCreate(_ context.Context, d *schema.ResourceData, me
 	diags := genericResourceVmCreate(d, meta, standaloneVmType)
 	// We need to check if there were errors, as genericResourceVmCreate can also return a warning
 	if diags.HasError() {
-		return diags
+		return vmStateAfterFailedCreate(d, meta, diags, genericVcdVmRead)
 	}
 
 	timeElapsed := time.Since(startTime)
