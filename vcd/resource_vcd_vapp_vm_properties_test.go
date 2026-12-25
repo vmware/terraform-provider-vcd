@@ -114,6 +114,15 @@ func TestAccVcdVAppVmProperties(t *testing.T) {
 				PlanOnly:           true,
 				ExpectNonEmptyPlan: true,
 			},
+			// Applies the same configuration again, so that the next step removes the properties with Terraform
+			{
+				Config: configText1,
+				Check: resource.ComposeTestCheckFunc(
+					resource.TestCheckResourceAttr("vcd_vapp_vm."+vmName, `guest_properties.%`, "2"),
+					resource.TestCheckResourceAttr("vcd_vapp_vm."+vmName, `guest_properties.guest.another.subkey`, "new-value"),
+					resource.TestCheckResourceAttr("vcd_vapp_vm."+vmName, `guest_properties.guest.third.subkey`, "third-value"),
+				),
+			},
 			{
 				Config: configText2,
 				Check: resource.ComposeTestCheckFunc(
